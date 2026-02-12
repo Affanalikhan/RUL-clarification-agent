@@ -1,0 +1,414 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "description": "PHM Entity-Relationship Schema for Turbofan RUL Prediction",
+    "created": "2026-02-11",
+    "purpose": "Structured domain knowledge for enhanced clarification and context building"
+  },
+  "entities": {
+    "Machine": {
+      "description": "Turbofan engine unit from NASA C-MAPSS dataset",
+      "attributes": [
+        "engine_id",
+        "total_cycles",
+        "initial_wear",
+        "failure_cycle"
+      ],
+      "examples": {
+        "engine_id": "1, 2, 3, ... 100 (from dataset)",
+        "total_cycles": "128, 206, 362 (varies by engine)",
+        "initial_wear": "Unknown (different per engine)",
+        "failure_cycle": "Last cycle in training data"
+      },
+      "dataset_mapping": {
+        "column": "engine",
+        "range": "1-100",
+        "description": "Engine unit number in dataset"
+      }
+    },
+    "Component": {
+      "description": "Engine component (Fan, LPC, HPC, LPT, etc.)",
+      "attributes": [
+        "component_type",
+        "sensor_count",
+        "critical_sensors"
+      ],
+      "examples": {
+        "component_type": "Fan, LPC (Low Pressure Compressor), HPC (High Pressure Compressor), LPT (Low Pressure Turbine), HPT (High Pressure Turbine)",
+        "sensor_count": "2-4 sensors per component",
+        "critical_sensors": "T30 (HPC temp), Nc (core speed), P30 (HPC pressure)"
+      },
+      "dataset_mapping": {
+        "derived_from": "Sensor groupings",
+        "components": ["Fan", "LPC", "HPC", "HPT", "LPT", "Combustor"]
+      }
+    },
+    "Sensor": {
+      "description": "Physical sensor measuring engine parameters (21 total)",
+      "attributes": [
+        "sensor_id",
+        "sensor_type",
+        "measurement_unit",
+        "normal_range"
+      ],
+      "examples": {
+        "sensor_id": "T2, T24, T30, T50, P2, P15, P30, Nf, Nc, etc.",
+        "sensor_type": "Temperature (°R), Pressure (psia), Speed (rpm), Ratio",
+        "measurement_unit": "°R, psia, rpm, ratio",
+        "normal_range": "T30: 1570-1620°R, Nc: 9020-9240 rpm"
+      },
+      "dataset_mapping": {
+        "columns": [
+          "(Fan inlet temperature) (◦R)",
+          "(LPC outlet temperature) (◦R)",
+          "(HPC outlet temperature) (◦R)",
+          "(LPT outlet temperature) (◦R)",
+          "(Fan inlet Pressure) (psia)",
+          "(bypass-duct pressure) (psia)",
+          "(HPC outlet pressure) (psia)",
+          "(Physical fan speed) (rpm)",
+          "(Physical core speed) (rpm)",
+          "(Engine pressure ratio(P50/P2)",
+          "(HPC outlet Static pressure) (psia)",
+          "(Ratio of fuel flow to Ps30) (pps/psia)",
+          "(Corrected fan speed) (rpm)",
+          "(Corrected core speed) (rpm)",
+          "(Bypass Ratio)",
+          "(Burner fuel-air ratio)",
+          "(Bleed Enthalpy)",
+          "(Required fan speed)",
+          "(Required fan conversion speed)",
+          "(High-pressure turbines Cool air flow)",
+          "(Low-pressure turbines Cool air flow)"
+        ],
+        "total_sensors": 21
+      }
+    },
+    "Parameter": {
+      "description": "Measured parameter value from sensor at specific cycle",
+      "attributes": [
+        "sensor_name",
+        "value",
+        "unit",
+        "cycle",
+        "deviation_from_normal"
+      ],
+      "examples": {
+        "sensor_name": "T30 (HPC outlet temperature)",
+        "value": "1589.7",
+        "unit": "°R",
+        "cycle": "1, 2, 3, ... 362",
+        "deviation_from_normal": "+10°R, -5 rpm"
+      },
+      "dataset_mapping": {
+        "value_columns": "All 21 sensor columns",
+        "time_column": "cycle",
+        "description": "Each sensor reading at each cycle"
+      }
+    },
+    "OperatingCondition": {
+      "description": "Engine operating environment (altitude, throttle, Mach)",
+      "attributes": [
+        "setting_1",
+        "setting_2",
+        "setting_3",
+        "condition_type"
+      ],
+      "examples": {
+        "setting_1": "-0.01 to 0.01 (altitude/flight condition)",
+        "setting_2": "-0 to 0 (throttle resolver angle)",
+        "setting_3": "100 (Mach number)",
+        "condition_type": "Cruise, Takeoff, Climb, Descent"
+      },
+      "dataset_mapping": {
+        "columns": ["setting_1", "setting_2", "setting_3"],
+        "description": "Three operational settings affecting performance"
+      }
+    },
+    "DegradationState": {
+      "description": "Current health/degradation level of engine",
+      "attributes": [
+        "cycle",
+        "health_index",
+        "severity_level",
+        "rul_remaining"
+      ],
+      "examples": {
+        "cycle": "1, 50, 100, 150, 200",
+        "health_index": "1.0 (healthy) to 0.0 (failed)",
+        "severity_level": "Normal, Degrading, Severe, Critical",
+        "rul_remaining": "200 cycles, 100 cycles, 50 cycles, 10 cycles"
+      },
+      "dataset_mapping": {
+        "derived_from": "cycle progression and sensor trends",
+        "calculation": "health_index = (max_cycle - current_cycle) / max_cycle"
+      }
+    },
+    "FailureMode": {
+      "description": "Type of failure developing in engine",
+      "attributes": [
+        "failure_type",
+        "affected_component",
+        "criticality",
+        "typical_rul_at_detection"
+      ],
+      "examples": {
+        "failure_type": "HPC Degradation, Fan Degradation, Turbine Wear",
+        "affected_component": "HPC, Fan, LPT, HPT",
+        "criticality": "High (affects multiple systems)",
+        "typical_rul_at_detection": "50-100 cycles before failure"
+      },
+      "dataset_mapping": {
+        "note": "Specific failure modes not labeled in dataset",
+        "inferred_from": "Sensor degradation patterns"
+      }
+    },
+    "MaintenanceAction": {
+      "description": "Maintenance performed or planned for engine",
+      "attributes": [
+        "action_type",
+        "cycle_performed",
+        "components_serviced",
+        "cost_estimate"
+      ],
+      "examples": {
+        "action_type": "Inspection, Repair, Component Replacement, Overhaul",
+        "cycle_performed": "100, 200, 300",
+        "components_serviced": "HPC, Fan, Turbine",
+        "cost_estimate": "$10,000 - $100,000"
+      },
+      "dataset_mapping": {
+        "note": "Not in dataset - used for decision-making",
+        "context": "Maintenance decisions based on RUL predictions"
+      }
+    },
+    "RULPrediction": {
+      "description": "Predicted remaining useful life for engine",
+      "attributes": [
+        "current_cycle",
+        "predicted_rul",
+        "confidence_score",
+        "prediction_model"
+      ],
+      "examples": {
+        "current_cycle": "100, 150, 200",
+        "predicted_rul": "50 cycles, 100 cycles, 150 cycles",
+        "confidence_score": "0.85, 0.92, 0.78",
+        "prediction_model": "LSTM, Random Forest, Ensemble"
+      },
+      "dataset_mapping": {
+        "target_variable": "Cycles until failure",
+        "calculation": "failure_cycle - current_cycle",
+        "models": "Pre-trained LSTM and Random Forest"
+      }
+    }
+  },
+  "relationships": {
+    "HAS_COMPONENT": {
+      "from": "Machine",
+      "to": "Component",
+      "type": "one-to-many",
+      "description": "A machine has multiple components",
+      "clarification_questions": [
+        "Which component are you asking about?",
+        "Should I analyze all components or specific ones?",
+        "Which component type is most critical?"
+      ]
+    },
+    "HAS_SENSOR": {
+      "from": "Component",
+      "to": "Sensor",
+      "type": "one-to-many",
+      "description": "A component has multiple sensors",
+      "clarification_questions": [
+        "Which sensors should be included?",
+        "Should I use all available sensors?",
+        "Which sensor type is most relevant?"
+      ]
+    },
+    "MEASURES": {
+      "from": "Sensor",
+      "to": "Parameter",
+      "type": "one-to-many",
+      "description": "A sensor measures multiple parameters",
+      "clarification_questions": [
+        "Which parameters are most important?",
+        "Should I include all measured parameters?",
+        "What parameter thresholds define abnormal?"
+      ]
+    },
+    "OPERATES_UNDER": {
+      "from": "Machine",
+      "to": "OperatingCondition",
+      "type": "many-to-many",
+      "description": "A machine operates under various conditions",
+      "clarification_questions": [
+        "What operating condition should I assume?",
+        "Should I analyze across all conditions?",
+        "Which condition is most relevant?"
+      ]
+    },
+    "INDICATES": {
+      "from": "Parameter",
+      "to": "DegradationState",
+      "type": "many-to-one",
+      "description": "Parameters indicate degradation state",
+      "clarification_questions": [
+        "What degradation indicators should I use?",
+        "How should I combine multiple parameters?",
+        "What threshold defines degradation?"
+      ]
+    },
+    "LEADS_TO": {
+      "from": "DegradationState",
+      "to": "FailureMode",
+      "type": "many-to-many",
+      "description": "Degradation states lead to failure modes",
+      "clarification_questions": [
+        "Which failure mode are you concerned about?",
+        "Should I consider all possible failure modes?",
+        "What is the most likely failure mode?"
+      ]
+    },
+    "REDUCES_RUL": {
+      "from": "FailureMode",
+      "to": "RULPrediction",
+      "type": "one-to-one",
+      "description": "Failure modes reduce RUL",
+      "clarification_questions": [
+        "How should failure modes affect RUL?",
+        "Should I use worst-case or expected failure?",
+        "What failure probability threshold?"
+      ]
+    },
+    "HAS_DEGRADATION": {
+      "from": "Component",
+      "to": "DegradationState",
+      "type": "one-to-many",
+      "description": "A component has degradation history",
+      "clarification_questions": [
+        "Should I use current or historical degradation?",
+        "What time period for degradation analysis?",
+        "Include degradation trend?"
+      ]
+    },
+    "PREDICTS": {
+      "from": "Machine",
+      "to": "RULPrediction",
+      "type": "one-to-many",
+      "description": "A machine has RUL predictions",
+      "clarification_questions": [
+        "Should I use latest or historical predictions?",
+        "What confidence level do you need?",
+        "Include prediction uncertainty?"
+      ]
+    },
+    "MAINTAINED_BY": {
+      "from": "Component",
+      "to": "MaintenanceAction",
+      "type": "one-to-many",
+      "description": "A component has maintenance history",
+      "clarification_questions": [
+        "Should maintenance history affect RUL?",
+        "What maintenance actions are relevant?",
+        "Include scheduled vs unscheduled?"
+      ]
+    }
+  },
+  "phm_category_mappings": {
+    "expected_life": {
+      "primary_entities": ["Machine", "RULPrediction", "DegradationState"],
+      "key_relationships": ["PREDICTS", "HAS_DEGRADATION", "INDICATES"],
+      "relevant_attributes": ["predicted_hours", "health_index", "severity_level"]
+    },
+    "cost_based": {
+      "primary_entities": ["MaintenanceAction", "FailureMode", "Component"],
+      "key_relationships": ["MAINTAINED_BY", "LEADS_TO", "HAS_COMPONENT"],
+      "relevant_attributes": ["action_type", "criticality", "component_type"]
+    },
+    "risk_categorization": {
+      "primary_entities": ["FailureMode", "DegradationState", "RULPrediction"],
+      "key_relationships": ["LEADS_TO", "REDUCES_RUL", "INDICATES"],
+      "relevant_attributes": ["failure_type", "criticality", "confidence_score"]
+    },
+    "maintenance_decision": {
+      "primary_entities": ["MaintenanceAction", "Component", "DegradationState"],
+      "key_relationships": ["MAINTAINED_BY", "HAS_DEGRADATION", "HAS_COMPONENT"],
+      "relevant_attributes": ["action_type", "severity_level", "component_type"]
+    },
+    "prognostic_horizon": {
+      "primary_entities": ["RULPrediction", "DegradationState", "Parameter"],
+      "key_relationships": ["PREDICTS", "INDICATES", "MEASURES"],
+      "relevant_attributes": ["confidence_score", "prediction_date", "health_index"]
+    },
+    "error_penalty": {
+      "primary_entities": ["RULPrediction", "FailureMode"],
+      "key_relationships": ["REDUCES_RUL", "LEADS_TO"],
+      "relevant_attributes": ["predicted_hours", "confidence_score", "criticality"]
+    },
+    "health_state": {
+      "primary_entities": ["DegradationState", "Sensor", "Parameter"],
+      "key_relationships": ["INDICATES", "MEASURES", "HAS_SENSOR"],
+      "relevant_attributes": ["severity_level", "health_index", "sensor_type"]
+    },
+    "operational_readiness": {
+      "primary_entities": ["Machine", "OperatingCondition", "RULPrediction"],
+      "key_relationships": ["OPERATES_UNDER", "PREDICTS", "HAS_COMPONENT"],
+      "relevant_attributes": ["load_level", "predicted_hours", "machine_id"]
+    }
+  },
+  "clarification_enhancement": {
+    "entity_based_questions": {
+      "Machine": [
+        "Which engine/machine are you asking about?",
+        "Should I analyze a single engine or the entire fleet?",
+        "What engine model/type?"
+      ],
+      "Component": [
+        "Which component is most critical?",
+        "Should I analyze all components or specific ones?",
+        "What component type are you concerned about?"
+      ],
+      "Sensor": [
+        "Which sensors should be included in the analysis?",
+        "Should I use all 21 sensors or specific ones?",
+        "What sensor readings are most important?"
+      ],
+      "OperatingCondition": [
+        "What operating condition should I assume?",
+        "Should I analyze across multiple conditions?",
+        "Which dataset (FD001-FD004) matches your conditions?"
+      ],
+      "MaintenanceAction": [
+        "Should maintenance history be considered?",
+        "What type of maintenance are you planning?",
+        "Include past maintenance actions?"
+      ]
+    },
+    "relationship_based_questions": {
+      "HAS_COMPONENT": [
+        "Should I analyze component-level or machine-level?",
+        "Which components contribute most to failure?"
+      ],
+      "MEASURES": [
+        "Which parameters are most predictive?",
+        "Should I use raw sensor data or derived features?"
+      ],
+      "LEADS_TO": [
+        "Which failure mode is most likely?",
+        "Should I consider multiple failure modes?"
+      ],
+      "REDUCES_RUL": [
+        "How should failure modes affect RUL calculation?",
+        "Use worst-case or expected failure scenario?"
+      ]
+    }
+  },
+  "usage_guidelines": {
+    "context_building": "Use entities to structure gathered context",
+    "question_generation": "Generate questions based on missing entity attributes",
+    "relationship_traversal": "Follow relationships to identify related information needs",
+    "category_mapping": "Use PHM category mappings to focus on relevant entities",
+    "validation": "Validate user answers against entity attribute examples"
+  }
+}

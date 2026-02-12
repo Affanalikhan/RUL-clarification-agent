@@ -1,0 +1,3754 @@
+{
+  "metadata": {
+    "generated_at": "2026-02-11T13:55:24.340250",
+    "total_questions": 65,
+    "categories": 8,
+    "source": "NASA Turbofan PHM Research",
+    "description": "Category-based clarification questions for RUL prediction",
+    "last_updated": "2026-02-11T14:20:30.497266",
+    "groq_generated": 35
+  },
+  "conversations": [
+    {
+      "id": "phm_q1",
+      "user_query": "Which engines are expected to fail within the next 40 cycles?",
+      "category": "expected_life",
+      "concepts": [
+        "rul",
+        "fleet",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "What RUL threshold defines 'expected to fail' for your system?",
+          "question_id": "q_life_stage_threshold",
+          "priority": "critical",
+          "options": [
+            "< 40 cycles \u2014 Immediate failure risk",
+            "< 50 cycles \u2014 High failure risk",
+            "< 60 cycles \u2014 Moderate failure risk",
+            "Custom threshold \u2014 I'll specify"
+          ],
+          "expected_answer": "< 40 cycles"
+        },
+        {
+          "question": "Should I use fixed cycle buckets or percentage of total life?",
+          "question_id": "q_life_calculation_method",
+          "priority": "high",
+          "options": [
+            "Fixed cycle buckets \u2014 Absolute RUL values",
+            "Percentage of total life \u2014 Relative to max cycles",
+            "Both \u2014 Show both metrics",
+            "Adaptive \u2014 Based on engine type"
+          ],
+          "expected_answer": "Fixed cycle buckets"
+        },
+        {
+          "question": "Do you want life categories (healthy/degrading/critical) returned?",
+          "question_id": "q_life_categories",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Categorize into life stages",
+            "No \u2014 Just show RUL values",
+            "Both \u2014 RUL + categories",
+            "Custom categories \u2014 I'll define"
+          ],
+          "expected_answer": "Yes \u2014 Categorize into life stages"
+        },
+        {
+          "question": "Should results be engine-wise or fleet summary?",
+          "question_id": "q_result_format",
+          "priority": "high",
+          "options": [
+            "Engine-wise \u2014 Individual engine details",
+            "Fleet summary \u2014 Aggregated statistics",
+            "Both \u2014 Detailed + summary",
+            "Prioritized list \u2014 Ranked by urgency"
+          ],
+          "expected_answer": "Engine-wise"
+        }
+      ],
+      "context": {
+        "life_stage_threshold": "< 40 cycles",
+        "calculation_method": "fixed_cycles",
+        "include_categories": true,
+        "result_format": "engine_wise"
+      },
+      "expected_output": "List of engines with RUL < 40 cycles, categorized by life stage"
+    },
+    {
+      "id": "phm_q2",
+      "user_query": "What is the remaining useful life distribution across the fleet?",
+      "category": "expected_life",
+      "concepts": [
+        "rul",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "Do you want grouped life-stage categories?",
+          "question_id": "q_life_categories",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Group by healthy/degrading/critical",
+            "No \u2014 Show continuous distribution",
+            "Both \u2014 Categories + histogram",
+            "Custom grouping \u2014 I'll define ranges"
+          ],
+          "expected_answer": "Yes \u2014 Group by life stages"
+        },
+        {
+          "question": "Should RUL be shown per engine or aggregated?",
+          "question_id": "q_aggregation_level",
+          "priority": "critical",
+          "options": [
+            "Per engine \u2014 Individual RUL values",
+            "Aggregated \u2014 Fleet statistics (mean, median, std)",
+            "Both \u2014 Individual + statistics",
+            "Grouped \u2014 By operating condition"
+          ],
+          "expected_answer": "Aggregated"
+        },
+        {
+          "question": "Do you want histogram-style grouping?",
+          "question_id": "q_visualization_type",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Histogram with bins",
+            "No \u2014 Table format",
+            "Both \u2014 Histogram + table",
+            "Custom visualization \u2014 I'll specify"
+          ],
+          "expected_answer": "Yes \u2014 Histogram"
+        },
+        {
+          "question": "What cycle bins should be used?",
+          "question_id": "q_bin_size",
+          "priority": "medium",
+          "options": [
+            "10-cycle bins \u2014 Fine granularity",
+            "20-cycle bins \u2014 Medium granularity",
+            "50-cycle bins \u2014 Coarse granularity",
+            "Adaptive bins \u2014 Based on data distribution",
+            "Custom bins \u2014 I'll specify"
+          ],
+          "expected_answer": "20-cycle bins"
+        }
+      ],
+      "context": {
+        "include_categories": true,
+        "aggregation_level": "fleet",
+        "visualization": "histogram",
+        "bin_size": 20
+      },
+      "expected_output": "Fleet RUL distribution histogram with life-stage categories"
+    },
+    {
+      "id": "phm_q3",
+      "user_query": "Classify all engines into healthy, degrading, or critical.",
+      "category": "expected_life",
+      "concepts": [
+        "health",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "What cycle ranges define each life stage?",
+          "question_id": "q_life_stage_thresholds",
+          "priority": "critical",
+          "options": [
+            "Standard \u2014 Healthy: >100, Degrading: 50-100, Critical: <50",
+            "Conservative \u2014 Healthy: >150, Degrading: 75-150, Critical: <75",
+            "Aggressive \u2014 Healthy: >75, Degrading: 30-75, Critical: <30",
+            "Custom \u2014 I'll specify thresholds"
+          ],
+          "expected_answer": "Standard"
+        },
+        {
+          "question": "Should borderline engines be flagged separately?",
+          "question_id": "q_borderline_handling",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Flag engines near thresholds",
+            "No \u2014 Use hard cutoffs",
+            "Yes with buffer \u2014 \u00b110 cycle margin",
+            "Probabilistic \u2014 Show confidence scores"
+          ],
+          "expected_answer": "Yes \u2014 Flag borderline"
+        },
+        {
+          "question": "Do you want confidence scores included?",
+          "question_id": "q_confidence_scores",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Show classification confidence",
+            "No \u2014 Just show categories",
+            "Only for borderline cases",
+            "Yes with uncertainty intervals"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Should classification override raw RUL values?",
+          "question_id": "q_classification_priority",
+          "priority": "low",
+          "options": [
+            "Yes \u2014 Show only categories",
+            "No \u2014 Show RUL + categories",
+            "Depends on use case",
+            "User selectable"
+          ],
+          "expected_answer": "No \u2014 Show both"
+        }
+      ],
+      "context": {
+        "healthy_threshold": 100,
+        "degrading_threshold": 50,
+        "flag_borderline": true,
+        "include_confidence": true,
+        "show_rul": true
+      },
+      "expected_output": "Fleet classification with categories, RUL values, and confidence scores"
+    },
+    {
+      "id": "phm_q4",
+      "user_query": "How many engines are in the late-life stage?",
+      "category": "expected_life",
+      "concepts": [
+        "rul",
+        "fleet",
+        "health"
+      ],
+      "clarifications": [
+        {
+          "question": "What is your late-life RUL cutoff?",
+          "question_id": "q_late_life_threshold",
+          "priority": "critical",
+          "options": [
+            "< 50 cycles \u2014 Conservative definition",
+            "< 75 cycles \u2014 Moderate definition",
+            "< 100 cycles \u2014 Liberal definition",
+            "< 20% of max life \u2014 Percentage-based",
+            "Custom \u2014 I'll specify"
+          ],
+          "expected_answer": "< 50 cycles"
+        },
+        {
+          "question": "Should warning-stage be included?",
+          "question_id": "q_include_warning_stage",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Include warning stage (50-100 cycles)",
+            "No \u2014 Only critical stage",
+            "Separate count \u2014 Show both separately",
+            "Combined \u2014 Late-life includes warning"
+          ],
+          "expected_answer": "No \u2014 Only critical"
+        },
+        {
+          "question": "Is this per fleet or per operating condition?",
+          "question_id": "q_grouping_level",
+          "priority": "medium",
+          "options": [
+            "Per fleet \u2014 Total count across all",
+            "Per operating condition \u2014 Grouped by FD001/FD002/etc",
+            "Both \u2014 Total + breakdown",
+            "Per engine type \u2014 If multiple types"
+          ],
+          "expected_answer": "Per fleet"
+        },
+        {
+          "question": "Should trend direction matter?",
+          "question_id": "q_trend_consideration",
+          "priority": "low",
+          "options": [
+            "Yes \u2014 Only count if degrading trend",
+            "No \u2014 Count all below threshold",
+            "Yes \u2014 Flag accelerating degradation",
+            "Depends on sensor data"
+          ],
+          "expected_answer": "No"
+        }
+      ],
+      "context": {
+        "late_life_threshold": 50,
+        "include_warning": false,
+        "grouping": "fleet",
+        "consider_trend": false
+      },
+      "expected_output": "Count of engines with RUL < 50 cycles"
+    },
+    {
+      "id": "phm_q5",
+      "user_query": "What are the cost savings of predictive maintenance vs reactive maintenance?",
+      "category": "cost_based",
+      "concepts": [
+        "cost",
+        "maintenance"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the estimated failure repair cost?",
+          "question_id": "q_failure_cost",
+          "priority": "critical",
+          "options": [
+            "$50,000 per failure \u2014 Typical commercial",
+            "$100,000 per failure \u2014 High-value asset",
+            "$25,000 per failure \u2014 Standard maintenance",
+            "Custom amount \u2014 I'll specify"
+          ],
+          "expected_answer": "$50,000"
+        },
+        {
+          "question": "What is preventive maintenance cost per engine?",
+          "question_id": "q_preventive_cost",
+          "priority": "critical",
+          "options": [
+            "$10,000 per service \u2014 Standard",
+            "$15,000 per service \u2014 Comprehensive",
+            "$5,000 per service \u2014 Basic",
+            "Custom amount \u2014 I'll specify"
+          ],
+          "expected_answer": "$10,000"
+        },
+        {
+          "question": "Should downtime cost be included?",
+          "question_id": "q_include_downtime",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Include operational downtime cost",
+            "No \u2014 Only direct maintenance cost",
+            "Yes \u2014 With mission interruption cost",
+            "Depends on scenario"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Do you want short-term or lifecycle cost comparison?",
+          "question_id": "q_cost_timeframe",
+          "priority": "high",
+          "options": [
+            "Short-term \u2014 1 year analysis",
+            "Medium-term \u2014 2-3 years",
+            "Lifecycle \u2014 Full engine life",
+            "Both \u2014 Short + long term"
+          ],
+          "expected_answer": "Lifecycle"
+        }
+      ],
+      "context": {
+        "failure_cost": 50000,
+        "preventive_cost": 10000,
+        "include_downtime": true,
+        "timeframe": "lifecycle"
+      },
+      "expected_output": "Cost comparison showing predictive vs reactive maintenance savings"
+    },
+    {
+      "id": "phm_q6",
+      "user_query": "Which engines should be serviced now to minimize total cost?",
+      "category": "cost_based",
+      "concepts": [
+        "cost",
+        "maintenance",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "Is early maintenance cheaper than failure?",
+          "question_id": "q_early_vs_failure_cost",
+          "priority": "critical",
+          "options": [
+            "Yes \u2014 Early maintenance is 5x cheaper",
+            "Yes \u2014 Early maintenance is 3x cheaper",
+            "Yes \u2014 Early maintenance is 2x cheaper",
+            "Depends \u2014 Varies by engine",
+            "Custom ratio \u2014 I'll specify"
+          ],
+          "expected_answer": "Yes \u2014 5x cheaper"
+        },
+        {
+          "question": "What is the acceptable cost-risk tradeoff?",
+          "question_id": "q_cost_risk_tradeoff",
+          "priority": "high",
+          "options": [
+            "Minimize cost \u2014 Accept some risk",
+            "Minimize risk \u2014 Accept higher cost",
+            "Balanced \u2014 Optimize both",
+            "Safety first \u2014 Cost secondary"
+          ],
+          "expected_answer": "Balanced"
+        },
+        {
+          "question": "Should we include part inventory cost?",
+          "question_id": "q_inventory_cost",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Include spare parts holding cost",
+            "No \u2014 Only service cost",
+            "Yes \u2014 With lead time penalties",
+            "Depends on availability"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Is labor availability a constraint?",
+          "question_id": "q_labor_constraint",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Limited maintenance slots",
+            "No \u2014 Unlimited capacity",
+            "Yes \u2014 With scheduling windows",
+            "Depends on season"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "early_cost_ratio": 0.2,
+        "cost_risk_balance": "balanced",
+        "include_inventory": true,
+        "labor_constrained": true
+      },
+      "expected_output": "Prioritized list of engines for cost-optimal maintenance"
+    },
+    {
+      "id": "phm_q7",
+      "user_query": "What is the cost impact if we delay maintenance by 20 cycles?",
+      "category": "cost_based",
+      "concepts": [
+        "cost",
+        "maintenance",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "What is failure probability vs delay curve?",
+          "question_id": "q_failure_probability_curve",
+          "priority": "critical",
+          "options": [
+            "Linear increase \u2014 Constant rate",
+            "Exponential increase \u2014 Accelerating risk",
+            "Sigmoid curve \u2014 Threshold effect",
+            "Historical data \u2014 Use past patterns",
+            "Custom model \u2014 I'll specify"
+          ],
+          "expected_answer": "Exponential"
+        },
+        {
+          "question": "Do you want expected cost or worst-case cost?",
+          "question_id": "q_cost_estimate_type",
+          "priority": "high",
+          "options": [
+            "Expected cost \u2014 Probability-weighted",
+            "Worst-case cost \u2014 Maximum impact",
+            "Both \u2014 Expected + worst-case",
+            "Confidence interval \u2014 Range of costs"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Should safety penalties be included?",
+          "question_id": "q_safety_penalties",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Include safety violation costs",
+            "No \u2014 Only financial costs",
+            "Yes \u2014 With regulatory fines",
+            "Depends on risk level"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Is mission interruption cost included?",
+          "question_id": "q_mission_cost",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Include mission delay cost",
+            "No \u2014 Only maintenance cost",
+            "Yes \u2014 With customer penalties",
+            "Depends on mission type"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "failure_curve": "exponential",
+        "cost_type": "both",
+        "include_safety": true,
+        "include_mission": true
+      },
+      "expected_output": "Cost impact analysis for 20-cycle maintenance delay"
+    },
+    {
+      "id": "phm_q8",
+      "user_query": "Rank engines by highest financial risk if failure occurs.",
+      "category": "cost_based",
+      "concepts": [
+        "cost",
+        "risk",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "Should ranking use failure cost or downtime cost?",
+          "question_id": "q_ranking_cost_type",
+          "priority": "critical",
+          "options": [
+            "Failure cost \u2014 Direct repair cost",
+            "Downtime cost \u2014 Operational loss",
+            "Total cost \u2014 Failure + downtime",
+            "Expected cost \u2014 Probability-weighted"
+          ],
+          "expected_answer": "Total cost"
+        },
+        {
+          "question": "Are all engines equal value assets?",
+          "question_id": "q_asset_value_equality",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 All engines same value",
+            "No \u2014 Different asset values",
+            "Depends on age",
+            "Depends on mission assignment"
+          ],
+          "expected_answer": "No"
+        },
+        {
+          "question": "Do mission-critical engines get higher weight?",
+          "question_id": "q_mission_critical_weight",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 2x weight for critical missions",
+            "Yes \u2014 3x weight for critical missions",
+            "No \u2014 Equal weighting",
+            "Custom weighting \u2014 I'll specify"
+          ],
+          "expected_answer": "Yes \u2014 2x"
+        },
+        {
+          "question": "Should cost be normalized?",
+          "question_id": "q_cost_normalization",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Per engine value",
+            "Yes \u2014 Per operating hour",
+            "No \u2014 Absolute cost",
+            "Yes \u2014 Per mission type"
+          ],
+          "expected_answer": "No"
+        }
+      ],
+      "context": {
+        "cost_type": "total",
+        "equal_assets": false,
+        "mission_weight": 2.0,
+        "normalize": false
+      },
+      "expected_output": "Ranked list of engines by financial risk"
+    },
+    {
+      "id": "phm_q9",
+      "user_query": "Which engines are at high risk of failure in the next 30 cycles?",
+      "category": "risk_categorization",
+      "concepts": [
+        "risk",
+        "fleet",
+        "probability"
+      ],
+      "clarifications": [
+        {
+          "question": "What RUL defines high risk?",
+          "question_id": "q_risk_threshold",
+          "priority": "critical",
+          "options": [
+            "< 30 cycles",
+            "< 50 cycles",
+            "< 75 cycles",
+            "Custom"
+          ],
+          "expected_answer": "< 30 cycles"
+        },
+        {
+          "question": "Should probability of failure be computed?",
+          "question_id": "q_compute_probability",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Calculate failure probability",
+            "No \u2014 Use RUL only",
+            "Yes \u2014 With confidence intervals"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Do you want risk tiers or numeric risk score?",
+          "question_id": "q_risk_format",
+          "priority": "medium",
+          "options": [
+            "Risk tiers \u2014 Low/Medium/High/Critical",
+            "Numeric score \u2014 0-100",
+            "Both"
+          ],
+          "expected_answer": "Risk tiers"
+        },
+        {
+          "question": "Should uncertainty be included?",
+          "question_id": "q_include_uncertainty",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Show prediction uncertainty",
+            "No \u2014 Point estimates only",
+            "Yes \u2014 With intervals"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "risk_threshold": 30,
+        "compute_probability": true,
+        "risk_format": "tiers",
+        "include_uncertainty": true
+      }
+    },
+    {
+      "id": "phm_q10",
+      "user_query": "Show me engines in critical risk state.",
+      "category": "risk_categorization",
+      "concepts": [
+        "risk",
+        "fleet",
+        "health"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the critical RUL threshold?",
+          "question_id": "q_critical_threshold",
+          "priority": "critical",
+          "options": [
+            "< 20 cycles",
+            "< 30 cycles",
+            "< 40 cycles",
+            "Custom"
+          ],
+          "expected_answer": "< 20 cycles"
+        },
+        {
+          "question": "Should sensor anomaly increase risk level?",
+          "question_id": "q_sensor_anomaly_impact",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Sensor anomalies escalate risk",
+            "No \u2014 RUL only",
+            "Yes \u2014 Multi-sensor confirmation"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Do you want only confirmed risk or predicted risk?",
+          "question_id": "q_risk_confirmation",
+          "priority": "medium",
+          "options": [
+            "Confirmed only",
+            "Predicted only",
+            "Both"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Should trend acceleration be considered?",
+          "question_id": "q_trend_acceleration",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Flag accelerating degradation",
+            "No \u2014 Current state only",
+            "Yes \u2014 With rate of change"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "critical_threshold": 20,
+        "sensor_impact": true,
+        "risk_type": "both",
+        "consider_acceleration": true
+      }
+    },
+    {
+      "id": "phm_q11",
+      "user_query": "What is the failure probability for engine 78 before 150 cycles?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "probability",
+        "risk",
+        "rul"
+      ],
+      "clarifications": [
+        {
+          "question": "Which probability model should be used?",
+          "question_id": "q_probability_model",
+          "priority": "critical",
+          "options": [
+            "Survival analysis",
+            "Historical failure rate",
+            "ML-based prediction",
+            "Bayesian model"
+          ],
+          "expected_answer": "ML-based"
+        },
+        {
+          "question": "Should confidence interval be reported?",
+          "question_id": "q_confidence_interval",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 95% CI",
+            "Yes \u2014 90% CI",
+            "No \u2014 Point estimate",
+            "Yes \u2014 Multiple CIs"
+          ],
+          "expected_answer": "Yes \u2014 95% CI"
+        },
+        {
+          "question": "Use historical degradation patterns?",
+          "question_id": "q_use_historical",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Include historical data",
+            "No \u2014 Current engine only",
+            "Yes \u2014 Similar engines"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Should operating condition affect risk?",
+          "question_id": "q_operating_condition",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Adjust for conditions",
+            "No \u2014 Standard conditions",
+            "Yes \u2014 With severity factor"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "model": "ml_based",
+        "confidence": 0.95,
+        "use_historical": true,
+        "adjust_conditions": true
+      }
+    },
+    {
+      "id": "phm_q12",
+      "user_query": "Give a fleet risk heatmap.",
+      "category": "risk_categorization",
+      "concepts": [
+        "risk",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "Risk based on RUL only or sensor anomalies too?",
+          "question_id": "q_risk_basis",
+          "priority": "critical",
+          "options": [
+            "RUL only",
+            "RUL + sensor anomalies",
+            "Multi-factor risk score"
+          ],
+          "expected_answer": "RUL + sensors"
+        },
+        {
+          "question": "Should risk be normalized per engine type?",
+          "question_id": "q_normalize_risk",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Normalize by type",
+            "No \u2014 Absolute risk",
+            "Yes \u2014 By operating condition"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "How many risk levels?",
+          "question_id": "q_risk_levels",
+          "priority": "medium",
+          "options": [
+            "3 levels \u2014 Low/Medium/High",
+            "4 levels \u2014 Low/Medium/High/Critical",
+            "5 levels \u2014 Very detailed"
+          ],
+          "expected_answer": "4 levels"
+        },
+        {
+          "question": "Include time horizon?",
+          "question_id": "q_time_horizon",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Risk over next 30 cycles",
+            "Yes \u2014 Risk over next 50 cycles",
+            "No \u2014 Current risk only"
+          ],
+          "expected_answer": "Yes \u2014 30 cycles"
+        }
+      ],
+      "context": {
+        "risk_basis": "rul_sensors",
+        "normalize": true,
+        "risk_levels": 4,
+        "time_horizon": 30
+      }
+    },
+    {
+      "id": "phm_q13",
+      "user_query": "When should I schedule maintenance for engine 15?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "maintenance",
+        "rul"
+      ],
+      "clarifications": [
+        {
+          "question": "Do you want earliest safe date or optimal date?",
+          "question_id": "q_maintenance_timing",
+          "priority": "critical",
+          "options": [
+            "Earliest safe date",
+            "Optimal date (cost/risk balanced)",
+            "Latest possible date",
+            "Flexible window"
+          ],
+          "expected_answer": "Optimal"
+        },
+        {
+          "question": "Should cost or safety be prioritized?",
+          "question_id": "q_priority",
+          "priority": "critical",
+          "options": [
+            "Safety first",
+            "Cost first",
+            "Balanced",
+            "Mission-dependent"
+          ],
+          "expected_answer": "Balanced"
+        },
+        {
+          "question": "Is maintenance slot availability limited?",
+          "question_id": "q_slot_availability",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Limited slots",
+            "No \u2014 Flexible scheduling",
+            "Yes \u2014 Specific windows only"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Should we include spare part readiness?",
+          "question_id": "q_spare_parts",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Check part availability",
+            "No \u2014 Assume available",
+            "Yes \u2014 With lead time"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "timing": "optimal",
+        "priority": "balanced",
+        "limited_slots": true,
+        "check_parts": true
+      }
+    },
+    {
+      "id": "phm_q14",
+      "user_query": "Which engines require urgent maintenance?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "maintenance",
+        "risk",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "What defines urgent \u2014 RUL or risk?",
+          "question_id": "q_urgency_definition",
+          "priority": "critical",
+          "options": [
+            "RUL threshold",
+            "Risk level",
+            "Both RUL and risk",
+            "Failure probability"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Should warning-stage engines be included?",
+          "question_id": "q_include_warning",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Include warning stage",
+            "No \u2014 Only critical",
+            "Separate list"
+          ],
+          "expected_answer": "No"
+        },
+        {
+          "question": "Should operational load affect urgency?",
+          "question_id": "q_operational_load",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 High-use engines prioritized",
+            "No \u2014 RUL only",
+            "Yes \u2014 With mission criticality"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Include uncertainty margin?",
+          "question_id": "q_uncertainty_margin",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Add safety buffer",
+            "No \u2014 Use point estimates",
+            "Yes \u2014 Conservative margin"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "urgency_basis": "both",
+        "include_warning": false,
+        "consider_load": true,
+        "safety_margin": true
+      }
+    },
+    {
+      "id": "phm_q15",
+      "user_query": "Which engines can safely continue operation?",
+      "category": "operational_readiness",
+      "concepts": [
+        "rul",
+        "risk",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "What is minimum safe RUL?",
+          "question_id": "q_min_safe_rul",
+          "priority": "critical",
+          "options": [
+            "> 100 cycles",
+            "> 75 cycles",
+            "> 50 cycles",
+            "Custom threshold"
+          ],
+          "expected_answer": "> 75 cycles"
+        },
+        {
+          "question": "Should trend slope be considered?",
+          "question_id": "q_trend_slope",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Stable trends only",
+            "No \u2014 Current RUL only",
+            "Yes \u2014 Exclude accelerating degradation"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Include safety buffer cycles?",
+          "question_id": "q_safety_buffer",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 20 cycle buffer",
+            "Yes \u2014 30 cycle buffer",
+            "No \u2014 Use exact RUL"
+          ],
+          "expected_answer": "Yes \u2014 20 cycles"
+        },
+        {
+          "question": "Should classification override RUL?",
+          "question_id": "q_classification_override",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Health state overrides",
+            "No \u2014 RUL is primary",
+            "Depends on confidence"
+          ],
+          "expected_answer": "No"
+        }
+      ],
+      "context": {
+        "min_rul": 75,
+        "check_trend": true,
+        "safety_buffer": 20,
+        "rul_primary": true
+      }
+    },
+    {
+      "id": "phm_q16",
+      "user_query": "Generate maintenance priority order.",
+      "category": "maintenance_decision",
+      "concepts": [
+        "maintenance",
+        "fleet",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "Priority based on risk, cost, or RUL?",
+          "question_id": "q_priority_basis",
+          "priority": "critical",
+          "options": [
+            "Risk level",
+            "Cost impact",
+            "RUL (lowest first)",
+            "Multi-criteria weighted"
+          ],
+          "expected_answer": "Multi-criteria"
+        },
+        {
+          "question": "Should mission assignment affect order?",
+          "question_id": "q_mission_impact",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Mission-critical first",
+            "No \u2014 Equal priority",
+            "Yes \u2014 With mission weighting"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Do you want grouped or ranked output?",
+          "question_id": "q_output_format",
+          "priority": "medium",
+          "options": [
+            "Ranked list \u2014 1, 2, 3...",
+            "Grouped \u2014 Urgent/Soon/Later",
+            "Both"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Include scheduling constraints?",
+          "question_id": "q_scheduling_constraints",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Consider maintenance windows",
+            "No \u2014 Priority only",
+            "Yes \u2014 With resource limits"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "priority_basis": "multi_criteria",
+        "mission_weighted": true,
+        "output": "both",
+        "constraints": true
+      }
+    },
+    {
+      "id": "phm_q17",
+      "user_query": "How early can we reliably predict failure for this engine?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "probability",
+        "rul"
+      ],
+      "clarifications": [
+        {
+          "question": "What accuracy threshold defines reliable?",
+          "question_id": "q_accuracy_threshold",
+          "priority": "critical",
+          "options": [
+            "90% accuracy",
+            "95% accuracy",
+            "80% accuracy",
+            "Custom"
+          ],
+          "expected_answer": "90%"
+        },
+        {
+          "question": "Use error bound or confidence score?",
+          "question_id": "q_reliability_metric",
+          "priority": "high",
+          "options": [
+            "Error bound (\u00b1X cycles)",
+            "Confidence score (%)",
+            "Both"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Should historical prediction accuracy be used?",
+          "question_id": "q_use_historical_accuracy",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Similar engines only"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Is early warning preferred over precision?",
+          "question_id": "q_early_vs_precision",
+          "priority": "medium",
+          "options": [
+            "Early warning",
+            "Precision",
+            "Balanced"
+          ],
+          "expected_answer": "Early warning"
+        }
+      ],
+      "context": {
+        "accuracy": 0.9,
+        "metric": "both",
+        "use_historical": true,
+        "preference": "early"
+      }
+    },
+    {
+      "id": "phm_q18",
+      "user_query": "Is this prediction inside the useful prognostic horizon?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "probability",
+        "rul"
+      ],
+      "clarifications": [
+        {
+          "question": "What is your PH accuracy threshold?",
+          "question_id": "q_ph_threshold",
+          "priority": "critical",
+          "options": [
+            "85% accuracy",
+            "90% accuracy",
+            "95% accuracy"
+          ],
+          "expected_answer": "90%"
+        },
+        {
+          "question": "How far before failure counts as useful?",
+          "question_id": "q_useful_horizon",
+          "priority": "high",
+          "options": [
+            "> 50 cycles before failure",
+            "> 75 cycles",
+            "> 100 cycles"
+          ],
+          "expected_answer": "> 75 cycles"
+        },
+        {
+          "question": "Should model uncertainty be evaluated?",
+          "question_id": "q_evaluate_uncertainty",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 With confidence intervals"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Compare with past predictions?",
+          "question_id": "q_compare_past",
+          "priority": "low",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Show trend"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "ph_threshold": 0.9,
+        "useful_horizon": 75,
+        "eval_uncertainty": true,
+        "compare": true
+      }
+    },
+    {
+      "id": "phm_q19",
+      "user_query": "When does prediction reliability begin to degrade?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "probability",
+        "rul"
+      ],
+      "clarifications": [
+        {
+          "question": "Reliability measured by error or variance?",
+          "question_id": "q_reliability_measure",
+          "priority": "critical",
+          "options": [
+            "Prediction error",
+            "Variance/uncertainty",
+            "Both"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Should we track prediction drift?",
+          "question_id": "q_track_drift",
+          "priority": "high",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 With alerts"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Use rolling window accuracy?",
+          "question_id": "q_rolling_window",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 10 cycle window",
+            "Yes \u2014 20 cycle window",
+            "No"
+          ],
+          "expected_answer": "Yes \u2014 20 cycles"
+        },
+        {
+          "question": "Engine-specific or model-wide?",
+          "question_id": "q_scope",
+          "priority": "medium",
+          "options": [
+            "Engine-specific",
+            "Model-wide",
+            "Both"
+          ],
+          "expected_answer": "Engine-specific"
+        }
+      ],
+      "context": {
+        "measure": "both",
+        "track_drift": true,
+        "window": 20,
+        "scope": "engine"
+      }
+    },
+    {
+      "id": "phm_q20",
+      "user_query": "Should we bias predictions toward early maintenance?",
+      "category": "error_penalty",
+      "concepts": [
+        "cost",
+        "risk",
+        "maintenance"
+      ],
+      "clarifications": [
+        {
+          "question": "Is late failure heavily penalized?",
+          "question_id": "q_late_penalty",
+          "priority": "critical",
+          "options": [
+            "Yes \u2014 5x penalty",
+            "Yes \u2014 3x penalty",
+            "No \u2014 Equal penalty",
+            "Custom ratio"
+          ],
+          "expected_answer": "Yes \u2014 5x"
+        },
+        {
+          "question": "What penalty ratio early vs late?",
+          "question_id": "q_penalty_ratio",
+          "priority": "critical",
+          "options": [
+            "1:5 (early:late)",
+            "1:3",
+            "1:2",
+            "Custom"
+          ],
+          "expected_answer": "1:5"
+        },
+        {
+          "question": "Safety-first or cost-first?",
+          "question_id": "q_optimization_goal",
+          "priority": "high",
+          "options": [
+            "Safety-first",
+            "Cost-first",
+            "Balanced"
+          ],
+          "expected_answer": "Safety-first"
+        },
+        {
+          "question": "Should asymmetric scoring be applied?",
+          "question_id": "q_asymmetric_scoring",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 NASA scoring function",
+            "Yes \u2014 Custom function",
+            "No \u2014 Symmetric"
+          ],
+          "expected_answer": "Yes \u2014 NASA"
+        }
+      ],
+      "context": {
+        "late_penalty": 5,
+        "ratio": "1:5",
+        "goal": "safety",
+        "asymmetric": true
+      }
+    },
+    {
+      "id": "phm_q21",
+      "user_query": "Tune the model to avoid late predictions.",
+      "category": "error_penalty",
+      "concepts": [
+        "rul",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "What is max acceptable late error?",
+          "question_id": "q_max_late_error",
+          "priority": "critical",
+          "options": [
+            "5 cycles",
+            "10 cycles",
+            "15 cycles",
+            "Custom"
+          ],
+          "expected_answer": "10 cycles"
+        },
+        {
+          "question": "Should false early warnings be tolerated?",
+          "question_id": "q_tolerate_early",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Safety priority",
+            "No \u2014 Minimize all errors",
+            "Depends on cost"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Apply NASA scoring function?",
+          "question_id": "q_nasa_scoring",
+          "priority": "high",
+          "options": [
+            "Yes",
+            "No",
+            "Modified NASA function"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Increase safety margin cycles?",
+          "question_id": "q_safety_margin",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 +10 cycles",
+            "Yes \u2014 +20 cycles",
+            "No"
+          ],
+          "expected_answer": "Yes \u2014 +10"
+        }
+      ],
+      "context": {
+        "max_late": 10,
+        "tolerate_early": true,
+        "nasa_scoring": true,
+        "margin": 10
+      }
+    },
+    {
+      "id": "phm_q22",
+      "user_query": "Evaluate model under asymmetric penalty scoring.",
+      "category": "error_penalty",
+      "concepts": [
+        "rul",
+        "cost"
+      ],
+      "clarifications": [
+        {
+          "question": "What penalty curve should be used?",
+          "question_id": "q_penalty_curve",
+          "priority": "critical",
+          "options": [
+            "Exponential",
+            "Linear",
+            "NASA standard",
+            "Custom"
+          ],
+          "expected_answer": "NASA standard"
+        },
+        {
+          "question": "Compare against RMSE?",
+          "question_id": "q_compare_rmse",
+          "priority": "high",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Show both metrics"
+          ],
+          "expected_answer": "Yes \u2014 Both"
+        },
+        {
+          "question": "Should business cost drive penalty?",
+          "question_id": "q_business_cost",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 With failure cost"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Use exponential or linear penalty?",
+          "question_id": "q_penalty_type",
+          "priority": "medium",
+          "options": [
+            "Exponential",
+            "Linear",
+            "Piecewise linear"
+          ],
+          "expected_answer": "Exponential"
+        }
+      ],
+      "context": {
+        "curve": "nasa",
+        "compare_rmse": true,
+        "business_cost": true,
+        "type": "exponential"
+      }
+    },
+    {
+      "id": "phm_q23",
+      "user_query": "Classify engines by health state.",
+      "category": "health_state",
+      "concepts": [
+        "health",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "Use 3-class or 4-class labels?",
+          "question_id": "q_num_classes",
+          "priority": "critical",
+          "options": [
+            "3-class (Healthy/Warning/Critical)",
+            "4-class (Normal/Degrading/Severe/Critical)",
+            "5-class"
+          ],
+          "expected_answer": "4-class"
+        },
+        {
+          "question": "Should labels map from RUL or sensors?",
+          "question_id": "q_label_source",
+          "priority": "high",
+          "options": [
+            "RUL-based",
+            "Sensor-based",
+            "Both \u2014 Multi-factor"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Include probability per class?",
+          "question_id": "q_class_probability",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 With confidence"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Allow overlapping states?",
+          "question_id": "q_overlapping",
+          "priority": "low",
+          "options": [
+            "Yes \u2014 Fuzzy boundaries",
+            "No \u2014 Hard cutoffs"
+          ],
+          "expected_answer": "No"
+        }
+      ],
+      "context": {
+        "num_classes": 4,
+        "source": "both",
+        "probabilities": true,
+        "overlapping": false
+      }
+    },
+    {
+      "id": "phm_q24",
+      "user_query": "Which engines are in severe degradation state?",
+      "category": "health_state",
+      "concepts": [
+        "health",
+        "fleet",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "What defines severe \u2014 RUL or sensor trend?",
+          "question_id": "q_severe_definition",
+          "priority": "critical",
+          "options": [
+            "RUL threshold",
+            "Sensor trend",
+            "Both"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Require multi-sensor confirmation?",
+          "question_id": "q_multi_sensor",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 2+ sensors",
+            "Yes \u2014 3+ sensors",
+            "No \u2014 Single sensor"
+          ],
+          "expected_answer": "Yes \u2014 2+"
+        },
+        {
+          "question": "Include uncertainty score?",
+          "question_id": "q_uncertainty_score",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 With confidence"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Should classification override regression?",
+          "question_id": "q_override_regression",
+          "priority": "low",
+          "options": [
+            "Yes",
+            "No",
+            "Depends on confidence"
+          ],
+          "expected_answer": "No"
+        }
+      ],
+      "context": {
+        "definition": "both",
+        "multi_sensor": 2,
+        "uncertainty": true,
+        "override": false
+      }
+    },
+    {
+      "id": "phm_q25",
+      "user_query": "Convert RUL predictions into health classes.",
+      "category": "health_state",
+      "concepts": [
+        "health",
+        "rul"
+      ],
+      "clarifications": [
+        {
+          "question": "What are class thresholds?",
+          "question_id": "q_class_thresholds",
+          "priority": "critical",
+          "options": [
+            "Standard (100/50/20)",
+            "Conservative (150/75/30)",
+            "Aggressive (75/40/15)",
+            "Custom"
+          ],
+          "expected_answer": "Standard"
+        },
+        {
+          "question": "Fixed or dynamic bins?",
+          "question_id": "q_bin_type",
+          "priority": "high",
+          "options": [
+            "Fixed thresholds",
+            "Dynamic \u2014 Data-driven",
+            "Adaptive \u2014 Per engine"
+          ],
+          "expected_answer": "Fixed"
+        },
+        {
+          "question": "Should classes be balanced?",
+          "question_id": "q_balanced_classes",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 Equal distribution",
+            "No \u2014 Natural distribution"
+          ],
+          "expected_answer": "No"
+        },
+        {
+          "question": "Include confidence?",
+          "question_id": "q_include_confidence",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Per class"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "thresholds": [
+          100,
+          50,
+          20
+        ],
+        "bin_type": "fixed",
+        "balanced": false,
+        "confidence": true
+      }
+    },
+    {
+      "id": "phm_q26",
+      "user_query": "Which engines are mission-ready?",
+      "category": "operational_readiness",
+      "concepts": [
+        "rul",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "What minimum RUL is required for mission?",
+          "question_id": "q_min_mission_rul",
+          "priority": "critical",
+          "options": [
+            "> 100 cycles",
+            "> 75 cycles",
+            "> 50 cycles",
+            "Depends on mission"
+          ],
+          "expected_answer": "> 75 cycles"
+        },
+        {
+          "question": "Mission duration fixed or variable?",
+          "question_id": "q_mission_duration",
+          "priority": "high",
+          "options": [
+            "Fixed duration",
+            "Variable",
+            "Mission-specific"
+          ],
+          "expected_answer": "Mission-specific"
+        },
+        {
+          "question": "Include safety buffer?",
+          "question_id": "q_mission_buffer",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 20 cycles",
+            "Yes \u2014 30 cycles",
+            "No"
+          ],
+          "expected_answer": "Yes \u2014 20"
+        },
+        {
+          "question": "Consider risk level?",
+          "question_id": "q_consider_risk",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 High risk excluded"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "min_rul": 75,
+        "duration": "mission_specific",
+        "buffer": 20,
+        "risk": true
+      }
+    },
+    {
+      "id": "phm_q27",
+      "user_query": "Which engines are not flight ready?",
+      "category": "operational_readiness",
+      "concepts": [
+        "rul",
+        "risk",
+        "fleet"
+      ],
+      "clarifications": [
+        {
+          "question": "Based on RUL or risk category?",
+          "question_id": "q_readiness_basis",
+          "priority": "critical",
+          "options": [
+            "RUL only",
+            "Risk only",
+            "Both RUL and risk"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Include sensor anomaly override?",
+          "question_id": "q_sensor_override",
+          "priority": "high",
+          "options": [
+            "Yes \u2014 Sensor anomaly grounds engine",
+            "No",
+            "Yes \u2014 Critical sensors only"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Should borderline engines be flagged?",
+          "question_id": "q_flag_borderline",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Separate category"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Require dual-threshold rule?",
+          "question_id": "q_dual_threshold",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 RUL + risk both critical",
+            "No \u2014 Either threshold",
+            "Yes \u2014 Configurable"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "basis": "both",
+        "sensor_override": true,
+        "flag_borderline": true,
+        "dual_threshold": true
+      }
+    },
+    {
+      "id": "phm_q28",
+      "user_query": "Assign operational readiness levels to fleet.",
+      "category": "operational_readiness",
+      "concepts": [
+        "fleet",
+        "rul",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "Use 3 or 4 readiness tiers?",
+          "question_id": "q_readiness_tiers",
+          "priority": "critical",
+          "options": [
+            "3 tiers (Ready/Limited/Not Ready)",
+            "4 tiers (Full/Limited/Restricted/Grounded)",
+            "5 tiers"
+          ],
+          "expected_answer": "4 tiers"
+        },
+        {
+          "question": "Should readiness depend on mission type?",
+          "question_id": "q_mission_dependent",
+          "priority": "high",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Critical vs routine"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Include maintenance schedule?",
+          "question_id": "q_include_schedule",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Next maintenance date"
+          ],
+          "expected_answer": "Yes"
+        },
+        {
+          "question": "Include risk score?",
+          "question_id": "q_include_risk_score",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 With trend"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "tiers": 4,
+        "mission_dependent": true,
+        "schedule": true,
+        "risk_score": true
+      }
+    },
+    {
+      "id": "phm_q29",
+      "user_query": "Which sensor readings are most predictive of engine failure?",
+      "category": "health_state",
+      "concepts": [
+        "sensors"
+      ],
+      "clarifications": [
+        {
+          "question": "Use model feature importance or correlation?",
+          "question_id": "q_importance_method",
+          "priority": "critical",
+          "options": [
+            "Model feature importance",
+            "Statistical correlation",
+            "Both",
+            "SHAP values"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Global or engine-specific?",
+          "question_id": "q_importance_scope",
+          "priority": "high",
+          "options": [
+            "Global \u2014 All engines",
+            "Engine-specific",
+            "Both"
+          ],
+          "expected_answer": "Global"
+        },
+        {
+          "question": "Over full life or late-life only?",
+          "question_id": "q_life_stage",
+          "priority": "medium",
+          "options": [
+            "Full life",
+            "Late-life only",
+            "Both \u2014 Compare stages"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Include interaction effects?",
+          "question_id": "q_interactions",
+          "priority": "medium",
+          "options": [
+            "Yes",
+            "No",
+            "Yes \u2014 Top interactions only"
+          ],
+          "expected_answer": "Yes"
+        }
+      ],
+      "context": {
+        "method": "both",
+        "scope": "global",
+        "life_stage": "both",
+        "interactions": true
+      }
+    },
+    {
+      "id": "phm_q30",
+      "user_query": "Which sensor trends indicate approaching critical stage?",
+      "category": "health_state",
+      "concepts": [
+        "sensors",
+        "risk"
+      ],
+      "clarifications": [
+        {
+          "question": "Define critical stage RUL threshold?",
+          "question_id": "q_critical_rul",
+          "priority": "critical",
+          "options": [
+            "< 20 cycles",
+            "< 30 cycles",
+            "< 40 cycles",
+            "Custom"
+          ],
+          "expected_answer": "< 30 cycles"
+        },
+        {
+          "question": "Use slope or anomaly detection?",
+          "question_id": "q_trend_method",
+          "priority": "high",
+          "options": [
+            "Slope/rate of change",
+            "Anomaly detection",
+            "Both"
+          ],
+          "expected_answer": "Both"
+        },
+        {
+          "question": "Single sensor or multi-sensor pattern?",
+          "question_id": "q_sensor_pattern",
+          "priority": "high",
+          "options": [
+            "Single sensor",
+            "Multi-sensor pattern",
+            "Both"
+          ],
+          "expected_answer": "Multi-sensor"
+        },
+        {
+          "question": "Require sustained trend?",
+          "question_id": "q_sustained_trend",
+          "priority": "medium",
+          "options": [
+            "Yes \u2014 5+ cycles",
+            "Yes \u2014 10+ cycles",
+            "No \u2014 Immediate"
+          ],
+          "expected_answer": "Yes \u2014 5+"
+        }
+      ],
+      "context": {
+        "critical_rul": 30,
+        "method": "both",
+        "pattern": "multi_sensor",
+        "sustained": 5
+      }
+    },
+    {
+      "user_query": "How can we use RUL prediction to reduce the cost of preventive maintenance for our turbofan engines?",
+      "category": "cost_based",
+      "concepts": [
+        "RUL prediction",
+        "preventive maintenance",
+        "cost reduction"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current total maintenance cost per year for our turbofan engines?",
+          "question_id": "q_1",
+          "priority": "high",
+          "options": [
+            "$1 million",
+            "$5 million",
+            "$10 million",
+            "$20 million"
+          ],
+          "expected_answer": "$10 million"
+        },
+        {
+          "question": "How often do we currently perform routine inspections for our turbofan engines?",
+          "question_id": "q_2",
+          "priority": "medium",
+          "options": [
+            "every 500 hours",
+            "every 1000 hours",
+            "every 2000 hours",
+            "every 5000 hours"
+          ],
+          "expected_answer": "every 1000 hours"
+        },
+        {
+          "question": "Are there any additional costs associated with implementing a new RUL prediction system, such as training or software costs?",
+          "question_id": "q_3",
+          "priority": "low",
+          "options": [
+            "yes, $50,000",
+            "yes, $100,000",
+            "yes, $200,000",
+            "no"
+          ],
+          "expected_answer": "yes, $50,000"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "fleet_size": "100"
+      },
+      "generated_at": "2026-02-11T14:17:30.218051",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can we determine the optimal maintenance schedule for our turbofan engines based on their RUL predictions?",
+      "category": "cost_based",
+      "concepts": [
+        "RUL prediction",
+        "maintenance schedule",
+        "optimization"
+      ],
+      "clarifications": [
+        {
+          "question": "What are the typical failure modes for our turbofan engines, and how do they affect maintenance costs?",
+          "question_id": "q_1",
+          "priority": "high",
+          "options": [
+            "engine failure, $200,000",
+            "gearbox failure, $100,000",
+            "turbine failure, $500,000",
+            "multiple failure modes"
+          ],
+          "expected_answer": "multiple failure modes"
+        },
+        {
+          "question": "What is the typical lead time for parts and labor when replacing a failed turbofan engine?",
+          "question_id": "q_2",
+          "priority": "medium",
+          "options": [
+            "1-2 weeks",
+            "2-4 weeks",
+            "4-6 weeks",
+            "6-8 weeks"
+          ],
+          "expected_answer": "4-6 weeks"
+        },
+        {
+          "question": "Are there any regulatory requirements or contractual obligations that affect our maintenance schedule?",
+          "question_id": "q_3",
+          "priority": "low",
+          "options": [
+            "yes, FAA regulations",
+            "yes, contract with airline",
+            "yes, both",
+            "no"
+          ],
+          "expected_answer": "yes, contract with airline"
+        }
+      ],
+      "expected_context": {
+        "regulatory_framework": "FAA",
+        "contractual_obligations": "yes"
+      },
+      "generated_at": "2026-02-11T14:17:30.218051",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can we use RUL prediction to identify opportunities for cost savings by optimizing our MRO (Maintenance, Repair, and Overhaul) operations?",
+      "category": "cost_based",
+      "concepts": [
+        "RUL prediction",
+        "MRO optimization",
+        "cost savings"
+      ],
+      "clarifications": [
+        {
+          "question": "What percentage of our total maintenance costs are associated with MRO operations?",
+          "question_id": "q_1",
+          "priority": "high",
+          "options": [
+            "20%",
+            "30%",
+            "40%",
+            "50%"
+          ],
+          "expected_answer": "40%"
+        },
+        {
+          "question": "How often do we currently perform inventory management and supply chain optimization for our MRO operations?",
+          "question_id": "q_2",
+          "priority": "medium",
+          "options": [
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly"
+          ],
+          "expected_answer": "monthly"
+        },
+        {
+          "question": "Are there any existing tools or processes in place for MRO optimization, such as lean six sigma or predictive analytics?",
+          "question_id": "q_3",
+          "priority": "low",
+          "options": [
+            "yes, lean six sigma",
+            "yes, predictive analytics",
+            "yes, both",
+            "no"
+          ],
+          "expected_answer": "yes, lean six sigma"
+        }
+      ],
+      "expected_context": {
+        "mro_operations": "complex",
+        "inventory_management": "manual"
+      },
+      "generated_at": "2026-02-11T14:17:30.218051",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can we estimate the return on investment (ROI) for implementing a new RUL prediction system for our turbofan engines?",
+      "category": "cost_based",
+      "concepts": [
+        "RUL prediction",
+        "ROI",
+        "investment"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the estimated cost savings per engine per year from implementing a new RUL prediction system?",
+          "question_id": "q_1",
+          "priority": "high",
+          "options": [
+            "$10,000",
+            "$20,000",
+            "$50,000",
+            "$100,000"
+          ],
+          "expected_answer": "$50,000"
+        },
+        {
+          "question": "What is the estimated cost of implementing a new RUL prediction system, including hardware and software costs?",
+          "question_id": "q_2",
+          "priority": "medium",
+          "options": [
+            "$100,000",
+            "$500,000",
+            "$1,000,000",
+            "$5,000,000"
+          ],
+          "expected_answer": "$500,000"
+        },
+        {
+          "question": "What is the payback period for the investment in a new RUL prediction system, based on the estimated cost savings?",
+          "question_id": "q_3",
+          "priority": "low",
+          "options": [
+            "less than 1 year",
+            "1-2 years",
+            "2-5 years",
+            "more than 5 years"
+          ],
+          "expected_answer": "2-5 years"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "fleet_size": "100"
+      },
+      "generated_at": "2026-02-11T14:17:30.218051",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can we use RUL prediction to prioritize repairs and replacements for our turbofan engines based on their economic value?",
+      "category": "cost_based",
+      "concepts": [
+        "RUL prediction",
+        "economic value",
+        "prioritization"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the average economic value of a single turbofan engine in our fleet?",
+          "question_id": "q_1",
+          "priority": "high",
+          "options": [
+            "$100,000",
+            "$500,000",
+            "$1,000,000",
+            "$5,000,000"
+          ],
+          "expected_answer": "$1,000,000"
+        },
+        {
+          "question": "How often do we currently perform economic value assessments for our turbofan engines?",
+          "question_id": "q_2",
+          "priority": "medium",
+          "options": [
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly"
+          ],
+          "expected_answer": "monthly"
+        },
+        {
+          "question": "Are there any existing tools or processes in place for prioritizing repairs and replacements based on economic value?",
+          "question_id": "q_3",
+          "priority": "low",
+          "options": [
+            "yes, existing spreadsheet",
+            "yes, custom software",
+            "yes, both",
+            "no"
+          ],
+          "expected_answer": "yes, existing spreadsheet"
+        }
+      ],
+      "expected_context": {
+        "economic_value_framework": "custom",
+        "repair_priority_process": "manual"
+      },
+      "generated_at": "2026-02-11T14:17:30.218051",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I categorize engines into high risk, moderate risk, and low risk based on their failure probability?",
+      "category": "risk_categorization",
+      "concepts": [
+        "risk",
+        "failure probability",
+        "categorization"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the acceptable failure probability threshold for high risk engines?",
+          "question_id": "q_risk_threshold",
+          "priority": "high",
+          "options": [
+            "0.01% - Very low",
+            "0.1% - Low",
+            "1% - Moderate",
+            "10% - High",
+            "20% - Very high"
+          ],
+          "expected_answer": "1%"
+        },
+        {
+          "question": "How often should we update the risk model to reflect changes in engine components or operating conditions?",
+          "question_id": "q_model_update",
+          "priority": "medium",
+          "options": [
+            "Every 6 months",
+            "Every 1 year",
+            "Every 2 years",
+            "Every 5 years"
+          ],
+          "expected_answer": "Every 1 year"
+        },
+        {
+          "question": "What additional factors should be considered when assessing engine risk, aside from failure probability?",
+          "question_id": "q_additional_factors",
+          "priority": "low",
+          "options": [
+            "Component criticality",
+            "Operating temperature",
+            "Vibration levels",
+            "Age of the engine"
+          ],
+          "expected_answer": "Component criticality"
+        }
+      ],
+      "expected_context": {
+        "engine_failure_probability": "failure probability threshold for high risk engines"
+      },
+      "generated_at": "2026-02-11T14:17:32.376321",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can I use historical maintenance data to estimate the reliability of an engine?",
+      "category": "risk_categorization",
+      "concepts": [
+        "historical data",
+        "reliability estimation",
+        "maintenance data"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the minimum amount of historical data required to provide a reliable estimate?",
+          "question_id": "q_historical_data",
+          "priority": "high",
+          "options": [
+            "500 flight hours",
+            "1000 flight hours",
+            "2000 flight hours"
+          ],
+          "expected_answer": "1000 flight hours"
+        },
+        {
+          "question": "What types of maintenance data should be used for estimation (e.g., time between removal, time on wing)?",
+          "question_id": "q_data_types",
+          "priority": "medium",
+          "options": [
+            "Time between removal",
+            "Time on wing",
+            "Number of removals",
+            "All of the above"
+          ],
+          "expected_answer": "All of the above"
+        },
+        {
+          "question": "How should we account for changes in maintenance practices or procedures over time?",
+          "question_id": "q_maintenance_practices",
+          "priority": "low",
+          "options": [
+            "Ignore changes in maintenance practices",
+            "Adjust the model to reflect changes",
+            "Remove data from periods with changes"
+          ],
+          "expected_answer": "Adjust the model to reflect changes"
+        }
+      ],
+      "expected_context": {
+        "maintenance_data": "historical maintenance data"
+      },
+      "generated_at": "2026-02-11T14:17:32.376321",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I determine the risk level of an engine based on its operating conditions?",
+      "category": "risk_categorization",
+      "concepts": [
+        "operating conditions",
+        "risk level determination"
+      ],
+      "clarifications": [
+        {
+          "question": "What are the key operating conditions that affect engine risk (e.g., temperature, vibration, altitude)?",
+          "question_id": "q_operating_conditions",
+          "priority": "high",
+          "options": [
+            "Temperature",
+            "Vibration",
+            "Altitude",
+            "All of the above"
+          ],
+          "expected_answer": "All of the above"
+        },
+        {
+          "question": "How should we weight the importance of each operating condition in the risk assessment?",
+          "question_id": "q_condition_weighting",
+          "priority": "medium",
+          "options": [
+            "Equal weighting",
+            "Weight based on historical data",
+            "Weight based on component criticality"
+          ],
+          "expected_answer": "Weight based on component criticality"
+        },
+        {
+          "question": "What is the typical range of values for each operating condition that would be considered high risk?",
+          "question_id": "q_condition_ranges",
+          "priority": "low",
+          "options": [
+            "Temperature: 500-700\u00b0C",
+            "Vibration: 10-20g",
+            "Altitude: 30,000-40,000ft"
+          ],
+          "expected_answer": "Temperature: 500-700\u00b0C"
+        }
+      ],
+      "expected_context": {
+        "operating_conditions": "key operating conditions affecting engine risk"
+      },
+      "generated_at": "2026-02-11T14:17:32.376321",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can I use a Bayesian network to model the relationships between engine components and their failure probabilities?",
+      "category": "risk_categorization",
+      "concepts": [
+        "Bayesian networks",
+        "component relationships",
+        "failure probabilities"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the minimum number of components required to create a useful Bayesian network?",
+          "question_id": "q_network_size",
+          "priority": "high",
+          "options": [
+            "3 components",
+            "5 components",
+            "10 components"
+          ],
+          "expected_answer": "5 components"
+        },
+        {
+          "question": "How should we define the conditional probabilities in the Bayesian network?",
+          "question_id": "q_probability_definition",
+          "priority": "medium",
+          "options": [
+            "Use historical data",
+            "Use expert judgment",
+            "Use a combination of both"
+          ],
+          "expected_answer": "Use a combination of both"
+        },
+        {
+          "question": "What is the typical number of iterations required to achieve convergence of the Bayesian network?",
+          "question_id": "q_iterations",
+          "priority": "low",
+          "options": [
+            "1 iteration",
+            "5 iterations",
+            "10 iterations",
+            "More than 10 iterations"
+          ],
+          "expected_answer": "5 iterations"
+        }
+      ],
+      "expected_context": {
+        "bayesian_network": "Bayesian network model"
+      },
+      "generated_at": "2026-02-11T14:17:32.376321",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I prioritize engine maintenance based on risk assessment results?",
+      "category": "risk_categorization",
+      "concepts": [
+        "maintenance prioritization",
+        "risk assessment results"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the minimum risk level required for an engine to be classified as high priority?",
+          "question_id": "q_priority_threshold",
+          "priority": "high",
+          "options": [
+            "Low risk",
+            "Moderate risk",
+            "High risk"
+          ],
+          "expected_answer": "Moderate risk"
+        },
+        {
+          "question": "How often should we review and update the maintenance prioritization plan?",
+          "question_id": "q_prioritization_review",
+          "priority": "medium",
+          "options": [
+            "Every 6 months",
+            "Every 1 year",
+            "Every 2 years"
+          ],
+          "expected_answer": "Every 1 year"
+        },
+        {
+          "question": "What additional factors should be considered when prioritizing engine maintenance, aside from risk assessment results?",
+          "question_id": "q_additional_factors",
+          "priority": "low",
+          "options": [
+            "Component criticality",
+            "Operating temperature",
+            "Vibration levels",
+            "Age of the engine"
+          ],
+          "expected_answer": "Component criticality"
+        }
+      ],
+      "expected_context": {
+        "maintenance_prioritization": "engine maintenance prioritization plan"
+      },
+      "generated_at": "2026-02-11T14:17:32.376321",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Should we schedule an immediate maintenance for the fan 7 on aircraft 345 due to recent engine RUL prediction?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "RUL",
+        "scheduling",
+        "maintenance"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current RUL prediction value for fan 7 on aircraft 345?",
+          "question_id": "q_rul_value",
+          "priority": "critical",
+          "options": [
+            "Less than 100 hours remaining",
+            "Between 100-500 hours remaining",
+            "More than 500 hours remaining",
+            "Predictive model failed to generate a value",
+            "No data available"
+          ],
+          "expected_answer": "Less than 100 hours remaining"
+        },
+        {
+          "question": "What is the priority of this maintenance task compared to other pending tasks?",
+          "question_id": "q_priority_compare",
+          "priority": "high",
+          "options": [
+            "High priority, should be performed immediately",
+            "Medium priority, can be scheduled within the next 7 days",
+            "Low priority, can be scheduled within the next 30 days",
+            "Very low priority, can be scheduled within the next 60 days",
+            "Not applicable, no other tasks are pending"
+          ],
+          "expected_answer": "High priority, should be performed immediately"
+        },
+        {
+          "question": "Are there any other aircraft with similar engine configurations that have reported issues with fan 7?",
+          "question_id": "q_similar_issues",
+          "priority": "medium",
+          "options": [
+            "Yes, at least 2 aircraft have reported similar issues",
+            "No, this is a unique issue",
+            "Maybe, we need to investigate further",
+            "Unknown, no data available",
+            "No, but we've seen similar issues with other components"
+          ],
+          "expected_answer": "Yes, at least 2 aircraft have reported similar issues"
+        }
+      ],
+      "expected_context": {
+        "aircraft_id": 345,
+        "component": "fan 7"
+      },
+      "generated_at": "2026-02-11T14:17:39.461742",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "What are the recommended maintenance intervals for the low-pressure compressor (LPC) based on the current RUL prediction and historical data?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "RUL",
+        "historical data",
+        "maintenance intervals"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current RUL prediction value for the LPC on aircraft 234?",
+          "question_id": "q_rul_lpc",
+          "priority": "medium",
+          "options": [
+            "Less than 200 hours remaining",
+            "Between 200-800 hours remaining",
+            "More than 800 hours remaining",
+            "Predictive model failed to generate a value",
+            "No data available"
+          ],
+          "expected_answer": "Between 200-800 hours remaining"
+        },
+        {
+          "question": "What is the typical maintenance interval for the LPC based on historical data for the same aircraft model?",
+          "question_id": "q_maintenance_interval",
+          "priority": "medium",
+          "options": [
+            "Every 300 hours",
+            "Every 500 hours",
+            "Every 1,000 hours",
+            "Every 1,500 hours",
+            "We don't have historical data for this aircraft model"
+          ],
+          "expected_answer": "Every 500 hours"
+        },
+        {
+          "question": "Should we consider adjusting the maintenance interval based on the current RUL prediction?",
+          "question_id": "q_adjust_interval",
+          "priority": "critical",
+          "options": [
+            "Yes, adjust the interval to 300 hours",
+            "Yes, adjust the interval to 700 hours",
+            "No, stick with the standard maintenance interval",
+            "Maybe, we need to consult with the manufacturer",
+            "Unknown, we need to gather more data"
+          ],
+          "expected_answer": "Yes, adjust the interval to 300 hours"
+        }
+      ],
+      "expected_context": {
+        "aircraft_id": 234,
+        "component": "LPC"
+      },
+      "generated_at": "2026-02-11T14:17:39.461742",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How should we prioritize the upcoming maintenance tasks for the engine 12 on aircraft 678 based on the current RUL predictions and component health?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "RUL",
+        "component health",
+        "maintenance prioritization"
+      ],
+      "clarifications": [
+        {
+          "question": "What are the current RUL predictions for the engine 12 on aircraft 678 for each component?",
+          "question_id": "q_rul_engine",
+          "priority": "critical",
+          "options": [
+            "Low-pressure compressor (LPC): 100 hours remaining",
+            "High-pressure compressor (HPC): 500 hours remaining",
+            "Turbine: 1,000 hours remaining",
+            "All components are predicted to have more than 1,000 hours remaining",
+            "Predictive model failed to generate a value"
+          ],
+          "expected_answer": "LPC: 100 hours remaining and HPC: 500 hours remaining"
+        },
+        {
+          "question": "What is the current health status of each component of the engine 12 on aircraft 678?",
+          "question_id": "q_component_health",
+          "priority": "high",
+          "options": [
+            "LPC: degraded, HPC: healthy, Turbine: healthy",
+            "LPC: healthy, HPC: degraded, Turbine: healthy",
+            "LPC: healthy, HPC: healthy, Turbine: degraded",
+            "All components are healthy",
+            "Predictive model failed to generate a value"
+          ],
+          "expected_answer": "LPC: degraded, HPC: healthy, Turbine: healthy"
+        },
+        {
+          "question": "How should we prioritize the maintenance tasks based on the component health and RUL predictions?",
+          "question_id": "q_prioritize_tasks",
+          "priority": "critical",
+          "options": [
+            "Perform maintenance on the LPC immediately",
+            "Perform maintenance on the HPC immediately",
+            "Perform maintenance on the Turbine immediately",
+            "Schedule maintenance for all components together",
+            "Prioritize maintenance based on RUL predictions only"
+          ],
+          "expected_answer": "Perform maintenance on the LPC immediately"
+        }
+      ],
+      "expected_context": {
+        "aircraft_id": 678,
+        "component": "engine 12"
+      },
+      "generated_at": "2026-02-11T14:17:39.461742",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "What are the recommended maintenance procedures for the high-pressure turbine (HPT) based on the current RUL prediction and historical data?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "RUL",
+        "historical data",
+        "maintenance procedures"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current RUL prediction value for the HPT on aircraft 890?",
+          "question_id": "q_rul_hpt",
+          "priority": "medium",
+          "options": [
+            "Less than 200 hours remaining",
+            "Between 200-800 hours remaining",
+            "More than 800 hours remaining",
+            "Predictive model failed to generate a value",
+            "No data available"
+          ],
+          "expected_answer": "Between 200-800 hours remaining"
+        },
+        {
+          "question": "What is the typical maintenance procedure for the HPT based on historical data for the same aircraft model?",
+          "question_id": "q_maintenance_procedure",
+          "priority": "medium",
+          "options": [
+            "Replace the HPT every 500 hours",
+            "Replace the HPT every 1,000 hours",
+            "Perform a thorough inspection every 1,500 hours",
+            "Replace the HPT every 2,000 hours",
+            "We don't have historical data for this aircraft model"
+          ],
+          "expected_answer": "Replace the HPT every 1,000 hours"
+        },
+        {
+          "question": "Should we consider adjusting the maintenance procedure based on the current RUL prediction?",
+          "question_id": "q_adjust_procedure",
+          "priority": "critical",
+          "options": [
+            "Yes, adjust the procedure to replace the HPT every 300 hours",
+            "Yes, adjust the procedure to replace the HPT every 700 hours",
+            "No, stick with the standard maintenance procedure",
+            "Maybe, we need to consult with the manufacturer",
+            "Unknown, we need to gather more data"
+          ],
+          "expected_answer": "Yes, adjust the procedure to replace the HPT every 300 hours"
+        }
+      ],
+      "expected_context": {
+        "aircraft_id": 890,
+        "component": "HPT"
+      },
+      "generated_at": "2026-02-11T14:17:39.461742",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "What are the recommended maintenance actions for the low-pressure turbine (LPT) based on the current RUL prediction and historical data?",
+      "category": "maintenance_decision",
+      "concepts": [
+        "RUL",
+        "historical data",
+        "maintenance actions"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current RUL prediction value for the LPT on aircraft 321?",
+          "question_id": "q_rul_lpt",
+          "priority": "medium",
+          "options": [
+            "Less than 200 hours remaining",
+            "Between 200-800 hours remaining",
+            "More than 800 hours remaining",
+            "Predictive model failed to generate a value",
+            "No data available"
+          ],
+          "expected_answer": "Between 200-800 hours remaining"
+        },
+        {
+          "question": "What is the typical maintenance action for the LPT based on historical data for the same aircraft model?",
+          "question_id": "q_maintenance_action",
+          "priority": "medium",
+          "options": [
+            "Replace the LPT every 500 hours",
+            "Replace the LPT every 1,000 hours",
+            "Perform a thorough inspection every 1,500 hours",
+            "Replace the LPT every 2,000 hours",
+            "We don't have historical data for this aircraft model"
+          ],
+          "expected_answer": "Perform a thorough inspection every 1,500 hours"
+        },
+        {
+          "question": "Should we consider adjusting the maintenance action based on the current RUL prediction?",
+          "question_id": "q_adjust_action",
+          "priority": "critical",
+          "options": [
+            "Yes, adjust the action to replace the LPT every 300 hours",
+            "Yes, adjust the action to replace the LPT every 700 hours",
+            "No, stick with the standard maintenance action",
+            "Maybe, we need to consult with the manufacturer",
+            "Unknown, we need to gather more data"
+          ],
+          "expected_answer": "Yes, adjust the action to replace the LPT every 300 hours"
+        }
+      ],
+      "expected_context": {
+        "aircraft_id": 321,
+        "component": "LPT"
+      },
+      "generated_at": "2026-02-11T14:17:39.461742",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I determine the appropriate prediction horizon for our engine's RUL prediction model?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "prediction reliability",
+        "engine performance",
+        "maintenance scheduling"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the desired level of confidence for the RUL prediction model?",
+          "question_id": "q_confidence_level",
+          "priority": "high",
+          "options": [
+            "80% - moderate confidence",
+            "90% - high confidence",
+            "95% - very high confidence",
+            "99% - extremely high confidence"
+          ],
+          "expected_answer": "95% - very high confidence"
+        },
+        {
+          "question": "What is the expected maintenance window for the engine?",
+          "question_id": "q_maintenance_window",
+          "priority": "high",
+          "options": [
+            "1-2 weeks - regular maintenance",
+            "2-4 weeks - routine maintenance",
+            "4-8 weeks - heavy maintenance",
+            "no fixed window - flexible maintenance"
+          ],
+          "expected_answer": "2-4 weeks - routine maintenance"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "operating_conditions": "normal"
+      },
+      "generated_at": "2026-02-11T14:17:45.614212",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can you explain why our RUL prediction model is consistently providing early warnings, even when the engine is operating within normal parameters?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "prediction accuracy",
+        "sensor data",
+        "model calibration"
+      ],
+      "clarifications": [
+        {
+          "question": "Have there been any recent changes to the engine's operating conditions or maintenance schedule?",
+          "question_id": "q_operating_conditions",
+          "priority": "medium",
+          "options": [
+            "no recent changes",
+            "changed to a different fuel type",
+            "increased flight cycles",
+            "new maintenance schedule"
+          ],
+          "expected_answer": "increased flight cycles"
+        },
+        {
+          "question": "Is the sensor data used for the RUL prediction model complete and accurate?",
+          "question_id": "q_sensor_data",
+          "priority": "medium",
+          "options": [
+            "all sensors are functioning correctly",
+            "one or more sensors are malfunctioning",
+            "sensor data is missing or incomplete",
+            "sensor data is being recalibrated"
+          ],
+          "expected_answer": "one or more sensors are malfunctioning"
+        }
+      ],
+      "expected_context": {
+        "engine_id": "12345",
+        "sensor_status": "normal"
+      },
+      "generated_at": "2026-02-11T14:17:45.614212",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "We're experiencing difficulty in achieving accurate RUL predictions for our engine. Can you suggest any ways to improve the prediction horizon?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "prediction accuracy",
+        "model calibration",
+        "data quality"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current model accuracy compared to actual engine performance?",
+          "question_id": "q_model_accuracy",
+          "priority": "high",
+          "options": [
+            "high accuracy - < 10% error",
+            "moderate accuracy - 10-20% error",
+            "low accuracy - 20-50% error",
+            "very low accuracy - > 50% error"
+          ],
+          "expected_answer": "moderate accuracy - 10-20% error"
+        },
+        {
+          "question": "Have there been any recent changes to the engine's operating conditions or maintenance schedule?",
+          "question_id": "q_operating_conditions",
+          "priority": "medium",
+          "options": [
+            "no recent changes",
+            "changed to a different fuel type",
+            "increased flight cycles",
+            "new maintenance schedule"
+          ],
+          "expected_answer": "increased flight cycles"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "operating_conditions": "normal"
+      },
+      "generated_at": "2026-02-11T14:17:45.614212",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can you explain the concept of 'prediction horizon' in the context of our engine's RUL prediction model?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "prediction reliability",
+        "model calibration",
+        "data quality"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the relationship between the prediction horizon and the engine's operating conditions?",
+          "question_id": "q_hazard_zone",
+          "priority": "high",
+          "options": [
+            "prediction horizon is directly proportional to operating conditions",
+            "prediction horizon is inversely proportional to operating conditions",
+            "prediction horizon is independent of operating conditions",
+            "prediction horizon is sensitive to operating conditions"
+          ],
+          "expected_answer": "prediction horizon is inversely proportional to operating conditions"
+        },
+        {
+          "question": "How does the prediction horizon affect the model's ability to detect engine failure?",
+          "question_id": "q_failure_detection",
+          "priority": "high",
+          "options": [
+            "prediction horizon has no impact on failure detection",
+            "prediction horizon improves failure detection",
+            "prediction horizon reduces failure detection",
+            "prediction horizon is critical for failure detection"
+          ],
+          "expected_answer": "prediction horizon improves failure detection"
+        }
+      ],
+      "expected_context": {
+        "engine_id": "12345",
+        "operating_conditions": "normal"
+      },
+      "generated_at": "2026-02-11T14:17:45.614212",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "We're considering implementing a new RUL prediction model for our engine fleet. Can you provide guidance on selecting the optimal prediction horizon?",
+      "category": "prognostic_horizon",
+      "concepts": [
+        "model calibration",
+        "data quality",
+        "engine performance"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the expected cost savings associated with implementing the new RUL prediction model?",
+          "question_id": "q_cost_savings",
+          "priority": "high",
+          "options": [
+            "$100,000 - moderate cost savings",
+            "$500,000 - significant cost savings",
+            "$1,000,000 - substantial cost savings",
+            "$5,000,000 - extreme cost savings"
+          ],
+          "expected_answer": "$1,000,000 - substantial cost savings"
+        },
+        {
+          "question": "How does the prediction horizon impact the model's ability to detect engine failure?",
+          "question_id": "q_failure_detection",
+          "priority": "high",
+          "options": [
+            "prediction horizon has no impact on failure detection",
+            "prediction horizon improves failure detection",
+            "prediction horizon reduces failure detection",
+            "prediction horizon is critical for failure detection"
+          ],
+          "expected_answer": "prediction horizon improves failure detection"
+        }
+      ],
+      "expected_context": {
+        "fleet_size": "50 engines",
+        "operating_conditions": "normal"
+      },
+      "generated_at": "2026-02-11T14:17:45.614212",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How to configure error penalty weights for a turbofan engine PHM system to prioritize late prediction over early prediction?",
+      "category": "error_penalty",
+      "concepts": [
+        "late prediction",
+        "early prediction",
+        "penalty weights",
+        "turbofan engine",
+        "PHM system"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current method for assigning penalty weights to late and early predictions in our existing PHM system?",
+          "question_id": "q1_current_weights",
+          "priority": "medium",
+          "options": [
+            "Using equal weights for both late and early predictions",
+            "Assigning higher weights to late predictions based on historical data",
+            "Using a fixed value for late prediction weights",
+            "Using a dynamic approach based on real-time engine conditions"
+          ],
+          "expected_answer": "Assigning higher weights to late predictions based on historical data"
+        },
+        {
+          "question": "What are the implications of prioritizing late prediction over early prediction for the PHM system's overall performance?",
+          "question_id": "q2_implications",
+          "priority": "high",
+          "options": [
+            "Improved accuracy at the cost of increased false alarms",
+            "Reduced false alarms at the cost of decreased accuracy",
+            "No significant impact on overall performance",
+            "Potential system instability due to overemphasis on late predictions"
+          ],
+          "expected_answer": "Improved accuracy at the cost of increased false alarms"
+        },
+        {
+          "question": "How can we quantify the trade-off between late prediction accuracy and early prediction false alarms using NASA scoring metrics?",
+          "question_id": "q3_nasa_scoring",
+          "priority": "critical",
+          "options": [
+            "Using a single metric that combines late and early prediction performance",
+            "Assigning separate weights to late and early prediction metrics",
+            "Using a threshold-based approach to balance late and early prediction performance",
+            "Developing a new scoring metric that prioritizes late predictions"
+          ],
+          "expected_answer": "Using a single metric that combines late and early prediction performance"
+        }
+      ],
+      "expected_context": {
+        "existing PHM system": "currently in use",
+        "turbofan engine type": "high-pressure compressor",
+        "operational scenario": "routine maintenance"
+      },
+      "generated_at": "2026-02-11T14:17:53.145699",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "What are the best practices for implementing bias correction in error penalty calculations for a turbofan engine PHM system?",
+      "category": "error_penalty",
+      "concepts": [
+        "bias correction",
+        "error penalty calculations",
+        "turbofan engine",
+        "PHM system"
+      ],
+      "clarifications": [
+        {
+          "question": "What type of bias should we focus on correcting in our error penalty calculations: systemic or random bias?",
+          "question_id": "q1_bias_type",
+          "priority": "medium",
+          "options": [
+            "Systemic bias: bias that affects all predictions equally",
+            "Random bias: bias that affects predictions randomly",
+            "Temporal bias: bias that affects predictions over time",
+            "Spatial bias: bias that affects predictions in different locations"
+          ],
+          "expected_answer": "Systemic bias: bias that affects all predictions equally"
+        },
+        {
+          "question": "How can we validate the effectiveness of bias correction in our error penalty calculations using historical data?",
+          "question_id": "q2_validation",
+          "priority": "high",
+          "options": [
+            "Using a hold-out dataset to evaluate bias correction performance",
+            "Comparing bias-corrected predictions to ground truth data",
+            "Analyzing changes in bias correction metrics over time",
+            "Using a control group to compare bias correction performance"
+          ],
+          "expected_answer": "Using a hold-out dataset to evaluate bias correction performance"
+        },
+        {
+          "question": "What are the potential risks and challenges associated with implementing bias correction in our error penalty calculations?",
+          "question_id": "q3_risks",
+          "priority": "critical",
+          "options": [
+            "Overcorrection: bias correction may overcompensate and introduce new errors",
+            "Undercorrection: bias correction may not adequately address existing bias",
+            "Computationally expensive: bias correction may require significant computational resources",
+            "Data quality issues: bias correction may be sensitive to data quality issues"
+          ],
+          "expected_answer": "Overcorrection: bias correction may overcompensate and introduce new errors"
+        }
+      ],
+      "expected_context": {
+        "existing PHM system": "currently in use",
+        "turbofan engine type": "low-pressure turbine",
+        "operational scenario": " routine maintenance"
+      },
+      "generated_at": "2026-02-11T14:17:53.145699",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How to configure the penalty function for a turbofan engine PHM system to account for asymmetric error costs?",
+      "category": "error_penalty",
+      "concepts": [
+        "asymmetric error costs",
+        "penalty function",
+        "turbofan engine",
+        "PHM system"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current method for assigning error costs to true positives and false negatives in our PHM system?",
+          "question_id": "q1_current_costs",
+          "priority": "medium",
+          "options": [
+            "Using equal costs for both true positives and false negatives",
+            "Assigning higher costs to false negatives based on historical data",
+            "Using a fixed value for error costs",
+            "Using a dynamic approach based on real-time engine conditions"
+          ],
+          "expected_answer": "Assigning higher costs to false negatives based on historical data"
+        },
+        {
+          "question": "What are the implications of asymmetric error costs on the PHM system's overall performance and decision-making?",
+          "question_id": "q2_implications",
+          "priority": "high",
+          "options": [
+            "Improved accuracy at the cost of increased false alarms",
+            "Reduced false alarms at the cost of decreased accuracy",
+            "No significant impact on overall performance",
+            "Potential system instability due to overemphasis on asymmetric error costs"
+          ],
+          "expected_answer": "Improved accuracy at the cost of increased false alarms"
+        },
+        {
+          "question": "How can we quantify the trade-off between true positive and false negative errors using NASA scoring metrics?",
+          "question_id": "q3_nasa_scoring",
+          "priority": "critical",
+          "options": [
+            "Using a single metric that combines true positive and false negative errors",
+            "Assigning separate weights to true positive and false negative errors",
+            "Using a threshold-based approach to balance true positive and false negative errors",
+            "Developing a new scoring metric that prioritizes true positives"
+          ],
+          "expected_answer": "Using a single metric that combines true positive and false negative errors"
+        }
+      ],
+      "expected_context": {
+        "existing PHM system": "currently in use",
+        "turbofan engine type": "high-pressure compressor",
+        "operational scenario": "routine maintenance"
+      },
+      "generated_at": "2026-02-11T14:17:53.145699",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "What are the best practices for calibrating and tuning the error penalty function for a turbofan engine PHM system?",
+      "category": "error_penalty",
+      "concepts": [
+        "error penalty function",
+        "calibration",
+        "tuning",
+        "turbofan engine",
+        "PHM system"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current approach for calibrating the error penalty function in our PHM system?",
+          "question_id": "q1_current_calibration",
+          "priority": "medium",
+          "options": [
+            "Using a fixed set of parameters for all scenarios",
+            "Adjusting parameters based on historical data",
+            "Using a machine learning-based approach to calibrate parameters",
+            "Employing a human-in-the-loop approach to calibrate parameters"
+          ],
+          "expected_answer": "Adjusting parameters based on historical data"
+        },
+        {
+          "question": "How can we validate the effectiveness of calibration and tuning using historical data and performance metrics?",
+          "question_id": "q2_validation",
+          "priority": "high",
+          "options": [
+            "Comparing calibrated and tuned performance to baseline performance",
+            "Analyzing changes in performance metrics over time",
+            "Using a hold-out dataset to evaluate calibration and tuning performance",
+            "Comparing performance to expert judgments"
+          ],
+          "expected_answer": "Comparing calibrated and tuned performance to baseline performance"
+        },
+        {
+          "question": "What are the potential risks and challenges associated with calibrating and tuning the error penalty function?",
+          "question_id": "q3_risks",
+          "priority": "critical",
+          "options": [
+            "Overfitting: the model may become too specialized to historical data",
+            "Underfitting: the model may not capture important patterns in historical data",
+            "Data quality issues: calibration and tuning may be sensitive to data quality issues",
+            "Computational expensive: calibration and tuning may require significant computational resources"
+          ],
+          "expected_answer": "Data quality issues: calibration and tuning may be sensitive to data quality issues"
+        }
+      ],
+      "expected_context": {
+        "existing PHM system": "currently in use",
+        "turbofan engine type": "low-pressure turbine",
+        "operational scenario": "routine maintenance"
+      },
+      "generated_at": "2026-02-11T14:17:53.145699",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How to use NASA scoring metrics to evaluate the performance of a turbofan engine PHM system with asymmetric error costs?",
+      "category": "error_penalty",
+      "concepts": [
+        "NASA scoring metrics",
+        "asymmetric error costs",
+        "turbofan engine",
+        "PHM system"
+      ],
+      "clarifications": [
+        {
+          "question": "What NASA scoring metric(s) are most suitable for evaluating the performance of our PHM system with asymmetric error costs?",
+          "question_id": "q1_nasa_metric",
+          "priority": "medium",
+          "options": [
+            "Divergence metric: measures the difference between predicted and actual errors",
+            "Threshold metric: measures the proportion of errors above a certain threshold",
+            "Area under the curve metric: measures the area under the receiver operating characteristic curve",
+            "Cost function metric: measures the total cost of true positives and false negatives"
+          ],
+          "expected_answer": "Cost function metric: measures the total cost of true positives and false negatives"
+        },
+        {
+          "question": "How can we adjust the NASA scoring metrics to account for the asymmetric error costs in our PHM system?",
+          "question_id": "q2_adjustment",
+          "priority": "high",
+          "options": [
+            "Assigning different weights to true positives and false negatives",
+            "Using a non-linear relationship between error costs and performance metrics",
+            "Adjusting the threshold for true positives and false negatives",
+            "Developing a new scoring metric that prioritizes asymmetric error costs"
+          ],
+          "expected_answer": "Assigning different weights to true positives and false negatives"
+        },
+        {
+          "question": "What are the potential challenges and limitations of using NASA scoring metrics with asymmetric error costs?",
+          "question_id": "q3_challenges",
+          "priority": "critical",
+          "options": [
+            "Difficulty in interpreting results due to asymmetric error costs",
+            "Potential for overemphasis on a single metric",
+            "Sensitivity to data quality issues",
+            "Computational expensive: evaluating NASA scoring metrics may require significant computational resources"
+          ],
+          "expected_answer": "Potential for overemphasis on a single metric"
+        }
+      ],
+      "expected_context": {
+        "existing PHM system": "currently in use",
+        "turbofan engine type": "high-pressure compressor",
+        "operational scenario": "routine maintenance"
+      },
+      "generated_at": "2026-02-11T14:17:53.145699",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I determine the health state of the low-pressure turbine (LPT) based on vibration sensor data?",
+      "category": "health_state",
+      "concepts": [
+        "vibration analysis",
+        "LPT degradation",
+        "sensor data processing"
+      ],
+      "clarifications": [
+        {
+          "question": "Are there any specific vibration metrics that are commonly used for LPT health assessment?",
+          "question_id": "q_lpt_vibration_metrics",
+          "priority": "high",
+          "options": [
+            "Mean Time Between Failures (MTBF)",
+            "Root Mean Square (RMS)",
+            "Peak Amplitude",
+            "Kurtosis",
+            "Skewness"
+          ],
+          "expected_answer": "Kurtosis"
+        },
+        {
+          "question": "What is the expected signal-to-noise ratio (SNR) for the vibration sensors used in the LPT?",
+          "question_id": "q_lpt_snr",
+          "priority": "medium",
+          "options": [
+            "10 dB",
+            "20 dB",
+            "30 dB",
+            "40 dB",
+            "50 dB"
+          ],
+          "expected_answer": "30 dB"
+        },
+        {
+          "question": "Can we use a regression model to predict the LPT's health state based on vibration data?",
+          "question_id": "q_lpt_regression_model",
+          "priority": "low",
+          "options": [
+            "Simple Linear Regression",
+            "Multiple Linear Regression",
+            "Decision Trees",
+            "Random Forest",
+            "Support Vector Machines"
+          ],
+          "expected_answer": "Decision Trees"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "sensor_type": "vibration",
+        "data_format": "csv"
+      },
+      "generated_at": "2026-02-11T14:18:00.013383",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I classify the health state of the high-pressure compressor (HPC) based on temperature sensor data?",
+      "category": "health_state",
+      "concepts": [
+        "temperature analysis",
+        "HPC degradation",
+        "sensor data processing"
+      ],
+      "clarifications": [
+        {
+          "question": "Are there any specific temperature metrics that are commonly used for HPC health assessment?",
+          "question_id": "q_hpc_temperature_metrics",
+          "priority": "high",
+          "options": [
+            "Mean Time Between Failures (MTBF)",
+            "Maximum Temperature",
+            "Minimum Temperature",
+            "Temperature Range",
+            "Temperature Deviation"
+          ],
+          "expected_answer": "Maximum Temperature"
+        },
+        {
+          "question": "What is the expected temperature range for the HPC under normal operating conditions?",
+          "question_id": "q_hpc_temp_range",
+          "priority": "medium",
+          "options": [
+            "500\u00b0C to 700\u00b0C",
+            "600\u00b0C to 800\u00b0C",
+            "700\u00b0C to 900\u00b0C",
+            "800\u00b0C to 1000\u00b0C",
+            "900\u00b0C to 1100\u00b0C"
+          ],
+          "expected_answer": "800\u00b0C to 900\u00b0C"
+        },
+        {
+          "question": "Can we use an unsupervised learning algorithm to identify anomalies in the HPC temperature data?",
+          "question_id": "q_hpc_unsupervised_learning",
+          "priority": "low",
+          "options": [
+            "K-Means Clustering",
+            "Hierarchical Clustering",
+            "DBSCAN",
+            "Optics Clustering",
+            "Fuzzy C-Means"
+          ],
+          "expected_answer": "K-Means Clustering"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "sensor_type": "temperature",
+        "data_format": "csv"
+      },
+      "generated_at": "2026-02-11T14:18:00.013383",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I determine the health state of the engine's lubrication system based on pressure sensor data?",
+      "category": "health_state",
+      "concepts": [
+        "pressure analysis",
+        "lubrication system degradation",
+        "sensor data processing"
+      ],
+      "clarifications": [
+        {
+          "question": "Are there any specific pressure metrics that are commonly used for lubrication system health assessment?",
+          "question_id": "q_lubrication_pressure_metrics",
+          "priority": "high",
+          "options": [
+            "Mean Time Between Failures (MTBF)",
+            "Maximum Pressure",
+            "Minimum Pressure",
+            "Pressure Range",
+            "Pressure Deviation"
+          ],
+          "expected_answer": "Maximum Pressure"
+        },
+        {
+          "question": "What is the expected pressure range for the lubrication system under normal operating conditions?",
+          "question_id": "q_lubrication_pressure_range",
+          "priority": "medium",
+          "options": [
+            "10 bar to 50 bar",
+            "20 bar to 60 bar",
+            "30 bar to 70 bar",
+            "40 bar to 80 bar",
+            "50 bar to 90 bar"
+          ],
+          "expected_answer": "30 bar to 50 bar"
+        },
+        {
+          "question": "Can we use a Kalman filter to estimate the state of the lubrication system based on pressure data?",
+          "question_id": "q_lubrication_kalman_filter",
+          "priority": "low",
+          "options": [
+            "Extended Kalman Filter (EKF)",
+            "Unscented Kalman Filter (UKF)",
+            "Sigma-Point Kalman Filter (SPKF)",
+            "Ensemble Kalman Filter (EnKF)",
+            "Particle Filter"
+          ],
+          "expected_answer": "Extended Kalman Filter (EKF)"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "sensor_type": "pressure",
+        "data_format": "csv"
+      },
+      "generated_at": "2026-02-11T14:18:00.013383",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I classify the health state of the engine's bearings based on vibration and acoustic emission data?",
+      "category": "health_state",
+      "concepts": [
+        "vibration analysis",
+        "acoustic emission analysis",
+        "bearing degradation",
+        "sensor data fusion"
+      ],
+      "clarifications": [
+        {
+          "question": "Are there any specific metrics that are commonly used for bearing health assessment?",
+          "question_id": "q_bearing_metrics",
+          "priority": "high",
+          "options": [
+            "Mean Time Between Failures (MTBF)",
+            "Root Mean Square (RMS)",
+            "Peak Amplitude",
+            "Kurtosis",
+            "Skewness"
+          ],
+          "expected_answer": "Kurtosis"
+        },
+        {
+          "question": "What is the expected signal-to-noise ratio (SNR) for the vibration and acoustic emission sensors used in the bearings?",
+          "question_id": "q_bearing_snr",
+          "priority": "medium",
+          "options": [
+            "10 dB",
+            "20 dB",
+            "30 dB",
+            "40 dB",
+            "50 dB"
+          ],
+          "expected_answer": "30 dB"
+        },
+        {
+          "question": "Can we use a machine learning algorithm to classify the bearing's health state based on vibration and acoustic emission data?",
+          "question_id": "q_bearing_machine_learning",
+          "priority": "low",
+          "options": [
+            "Decision Trees",
+            "Random Forest",
+            "Support Vector Machines",
+            "Neural Networks",
+            "Gradient Boosting"
+          ],
+          "expected_answer": "Random Forest"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "sensor_type": "acoustic_emission",
+        "data_format": "csv"
+      },
+      "generated_at": "2026-02-11T14:18:00.013383",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I determine the health state of the engine's fuel system based on flow rate and pressure sensor data?",
+      "category": "health_state",
+      "concepts": [
+        "flow rate analysis",
+        "pressure analysis",
+        "fuel system degradation",
+        "sensor data processing"
+      ],
+      "clarifications": [
+        {
+          "question": "Are there any specific metrics that are commonly used for fuel system health assessment?",
+          "question_id": "q_fuel_metrics",
+          "priority": "high",
+          "options": [
+            "Mean Time Between Failures (MTBF)",
+            "Maximum Flow Rate",
+            "Minimum Flow Rate",
+            "Flow Rate Range",
+            "Flow Rate Deviation"
+          ],
+          "expected_answer": "Maximum Flow Rate"
+        },
+        {
+          "question": "What is the expected flow rate range for the fuel system under normal operating conditions?",
+          "question_id": "q_fuel_flow_rate_range",
+          "priority": "medium",
+          "options": [
+            "10 kg/h to 50 kg/h",
+            "20 kg/h to 60 kg/h",
+            "30 kg/h to 70 kg/h",
+            "40 kg/h to 80 kg/h",
+            "50 kg/h to 90 kg/h"
+          ],
+          "expected_answer": "30 kg/h to 50 kg/h"
+        },
+        {
+          "question": "Can we use a physics-based model to simulate the fuel system's behavior and estimate its health state?",
+          "question_id": "q_fuel_physics_based_model",
+          "priority": "low",
+          "options": [
+            "First-Order Model",
+            "Second-Order Model",
+            "Non-Linear Model",
+            "Stochastic Model",
+            "Machine Learning Model"
+          ],
+          "expected_answer": "Second-Order Model"
+        }
+      ],
+      "expected_context": {
+        "engine_type": "turbofan",
+        "sensor_type": "pressure",
+        "data_format": "csv"
+      },
+      "generated_at": "2026-02-11T14:18:00.013383",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can I assess the readiness of our fleet to meet upcoming flight schedules?",
+      "category": "operational_readiness",
+      "concepts": [
+        "fleet readiness",
+        "flight schedules"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current average flight time between major maintenance events for each aircraft type?",
+          "question_id": "q_flight_time",
+          "priority": "medium",
+          "options": [
+            "Less than 200 hours",
+            "200-400 hours",
+            "400-600 hours",
+            "More than 600 hours"
+          ],
+          "expected_answer": "400-600 hours"
+        },
+        {
+          "question": "What is the total number of aircraft currently grounded due to maintenance or repair?",
+          "question_id": "q_grounding_status",
+          "priority": "high",
+          "options": [
+            "Less than 5%",
+            "5-10%",
+            "10-20%",
+            "More than 20%"
+          ],
+          "expected_answer": "5-10%"
+        },
+        {
+          "question": "What are the top 3 aircraft systems with the highest failure rates?",
+          "question_id": "q_failure_rates",
+          "priority": "critical",
+          "options": [
+            "Engine",
+            "Hydraulic system",
+            "Electrical system",
+            "Avionics system"
+          ],
+          "expected_answer": "Electrical system"
+        }
+      ],
+      "expected_context": {
+        "fleet_size": 50,
+        "flight_schedules": [
+          "sunday",
+          "monday",
+          "tuesday"
+        ]
+      },
+      "generated_at": "2026-02-11T14:18:06.579680",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can we use historical data to predict when our aircraft will be mission-ready for an upcoming deployment?",
+      "category": "operational_readiness",
+      "concepts": [
+        "historical data",
+        "mission-ready"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the average time required to repair a fault detected during a routine inspection?",
+          "question_id": "q_repair_time",
+          "priority": "medium",
+          "options": [
+            "Less than 2 days",
+            "2-5 days",
+            "5-10 days",
+            "More than 10 days"
+          ],
+          "expected_answer": "5-10 days"
+        },
+        {
+          "question": "What is the percentage of aircraft that have been mission-ready within the predicted timeline for the last 6 months?",
+          "question_id": "q_mission_ready",
+          "priority": "high",
+          "options": [
+            "Less than 50%",
+            "50-70%",
+            "70-90%",
+            "More than 90%"
+          ],
+          "expected_answer": "70-90%"
+        },
+        {
+          "question": "What are the top 2 factors that contribute to mission-readiness delays?",
+          "question_id": "q_delay_factors",
+          "priority": "critical",
+          "options": [
+            "Parts availability",
+            "Maintenance team workload",
+            "Inspection and testing time",
+            "Fault detection and diagnosis"
+          ],
+          "expected_answer": "Inspection and testing time"
+        }
+      ],
+      "expected_context": {
+        "deployment_date": "2024-03-01",
+        "aircraft_count": 20
+      },
+      "generated_at": "2026-02-11T14:18:06.579680",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "Can you help me develop a plan to improve the overall operational readiness of our aircraft fleet?",
+      "category": "operational_readiness",
+      "concepts": [
+        "operational readiness",
+        "fleet improvement"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current level of adherence to scheduled maintenance procedures?",
+          "question_id": "q_maintenance_procedure",
+          "priority": "medium",
+          "options": [
+            "Less than 80%",
+            "80-90%",
+            "90-95%",
+            "More than 95%"
+          ],
+          "expected_answer": "80-90%"
+        },
+        {
+          "question": "What are the top 3 areas for improvement in terms of maintenance efficiency?",
+          "question_id": "q_improvement_areas",
+          "priority": "high",
+          "options": [
+            "Reducing downtime",
+            "Improving inspection and testing time",
+            "Enhancing parts inventory management",
+            "Increasing maintenance team productivity"
+          ],
+          "expected_answer": "Reducing downtime"
+        },
+        {
+          "question": "What is the estimated cost savings associated with implementing a predictive maintenance strategy?",
+          "question_id": "q_cost_savings",
+          "priority": "critical",
+          "options": [
+            "Less than $100,000",
+            "$100,000-$500,000",
+            "$500,000-$1,000,000",
+            "More than $1,000,000"
+          ],
+          "expected_answer": "$500,000-$1,000,000"
+        }
+      ],
+      "expected_context": {
+        "fleet_size": 50,
+        "maintenance_budget": "$200,000"
+      },
+      "generated_at": "2026-02-11T14:18:06.579680",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "How can we ensure that our aircraft are mission-ready during periods of high operational tempo?",
+      "category": "operational_readiness",
+      "concepts": [
+        "mission-readiness",
+        "high operational tempo"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the current level of spare parts inventory available for each critical system?",
+          "question_id": "q_spare_parts",
+          "priority": "medium",
+          "options": [
+            "Less than 20%",
+            "20-40%",
+            "40-60%",
+            "More than 60%"
+          ],
+          "expected_answer": "40-60%"
+        },
+        {
+          "question": "What are the top 2 factors that contribute to mission-readiness delays during periods of high operational tempo?",
+          "question_id": "q_delay_factors_tempto",
+          "priority": "high",
+          "options": [
+            "Spare parts availability",
+            "Maintenance team workload",
+            "Inspection and testing time",
+            "Fault detection and diagnosis"
+          ],
+          "expected_answer": "Spare parts availability"
+        },
+        {
+          "question": "What is the estimated impact on mission-readiness of implementing a just-in-time inventory management system?",
+          "question_id": "q_inventory_impact",
+          "priority": "critical",
+          "options": [
+            "Less than 10%",
+            "10-20%",
+            "20-30%",
+            "More than 30%"
+          ],
+          "expected_answer": "20-30%"
+        }
+      ],
+      "expected_context": {
+        "operational_tempo": "high",
+        "mission_critical_systems": [
+          "engine",
+          "avionics"
+        ]
+      },
+      "generated_at": "2026-02-11T14:18:06.579680",
+      "generator": "groq_llm"
+    },
+    {
+      "user_query": "What are the key performance indicators (KPIs) for operational readiness, and how can we use them to track progress?",
+      "category": "operational_readiness",
+      "concepts": [
+        "KPIs",
+        "operational readiness"
+      ],
+      "clarifications": [
+        {
+          "question": "What is the average time required to complete a routine inspection?",
+          "question_id": "q_inspection_time",
+          "priority": "medium",
+          "options": [
+            "Less than 2 hours",
+            "2-4 hours",
+            "4-6 hours",
+            "More than 6 hours"
+          ],
+          "expected_answer": "2-4 hours"
+        },
+        {
+          "question": "What is the percentage of aircraft that have been mission-ready within the predicted timeline for the last 3 months?",
+          "question_id": "q_mission_ready_timeline",
+          "priority": "high",
+          "options": [
+            "Less than 50%",
+            "50-70%",
+            "70-90%",
+            "More than 90%"
+          ],
+          "expected_answer": "70-90%"
+        },
+        {
+          "question": "What are the top 2 KPIs that best predict mission-readiness?",
+          "question_id": "q_kpis",
+          "priority": "critical",
+          "options": [
+            "Average inspection time",
+            "Percentage of mission-ready aircraft",
+            "Average repair time",
+            "Percentage of spare parts availability"
+          ],
+          "expected_answer": "Percentage of mission-ready aircraft"
+        }
+      ],
+      "expected_context": {
+        "fleet_size": 50,
+        "inspection_frequency": "monthly"
+      },
+      "generated_at": "2026-02-11T14:18:06.579680",
+      "generator": "groq_llm"
+    }
+  ]
+}
