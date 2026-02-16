@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "description": "PHM Decision Category Schema for NASA Turbofan RUL Clarification Agent",
+  "categories": {
+    "expected_life": {
+      "name": "Expected Engine Life Stage",
+      "description": "Categorize engines by remaining life stage for maintenance planning",
+      "keywords": ["life", "stage", "health", "remaining", "lifespan", "expectancy"],
+      "thresholds": {
+        "healthy": {
+          "rul_range": ">100 cycles",
+          "description": "Engine operating normally"
+        },
+        "degrading": {
+          "rul_range": "50-100 cycles",
+          "description": "Moderate degradation detected"
+        },
+  

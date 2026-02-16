@@ -558,38 +558,8 @@ class TurbofanKnowledgeGraph:
         """Get recommended clarification questions based on concepts, categories, and past success"""
         recommended = []
         
-        # ENTITY-ENHANCED: Generate entity-based questions first
-        if self.entity_enabled and categories:
-            try:
-                entity_questions = self.entity_clarification.generate_entity_based_questions(
-                    category=categories[0],
-                    context=context,
-                    max_questions=3
-                )
-                
-                # Convert entity questions to standard format
-                for eq in entity_questions:
-                    # Create a question dict compatible with existing system
-                    question_dict = {
-                        'id': f"q_entity_{eq['entity'].lower()}",
-                        'question': eq['question'],
-                        'concepts': [eq['entity'].lower()],
-                        'category': eq['category'],
-                        'priority': eq['priority'],
-                        'options': eq['options'],
-                        'success_rate': 0.8,  # Default high for entity questions
-                        'asked_count': 0,
-                        'entity_based': True  # Mark as entity-generated
-                    }
-                    
-                    recommended.append({
-                        'question': question_dict,
-                        'score': 10.0 if eq['priority'] == 'critical' else 7.0,  # High priority for entity questions
-                        'category_match': True,
-                        'entity_based': True
-                    })
-            except Exception as e:
-                print(f"Entity question generation failed: {e}")
+        # DISABLED: Entity-based questions are too generic for turbofan domain
+        # Relying on pre-defined PHM category questions instead
         
         # Original question recommendation logic
         if categories:
@@ -641,8 +611,8 @@ class TurbofanKnowledgeGraph:
                         'entity_based': False
                     })
         
-        # Sort by score (entity-based first, then category matches, then by score)
-        recommended.sort(key=lambda x: (x.get('entity_based', False), x['category_match'], x['score']), reverse=True)
+        # Sort by score (category matches first, then by score)
+        recommended.sort(key=lambda x: (x['category_match'], x['score']), reverse=True)
         return [r['question'] for r in recommended]
 
     def learn_from_conversation(self, conversation_data: Dict):
@@ -751,8 +721,12 @@ def analyze_data(df: pd.DataFrame) -> dict:
     
     return analysis
 
-def generate_options_from_kg(question_id: str, context: dict, data_analysis: Optional[dict]) -> List[str]:
+def generate_options_from_kg(question_id: str, context: dict, data_analysis: Optional[dict], question_obj: Optional[dict] = None) -> List[str]:
     """Generate context-aware options using knowledge graph and PHM categories"""
+    
+    # If question object is provided and has options (entity-based questions), use them
+    if question_obj and 'options' in question_obj:
+        return question_obj['options']
     
     # Expected Life Category Questions
     if question_id == "q_life_stage_threshold":
@@ -1325,11 +1299,13 @@ with col_main:
                                         if recommended:
                                             next_q = recommended[0]
                                             st.session_state.questions_asked.append(next_q['id'])
-                                            options = generate_options_from_kg(next_q['id'], st.session_state.context, st.session_state.data_analysis)
+                                            options = generate_options_from_kg(next_q['id'], st.session_state.context, st.session_state.data_analysis, next_q)
                                             
+                                            # Handle both 'text' and 'question' keys
+                                            question_text = next_q.get('text') or next_q.get('question', 'N/A')
                                             st.session_state.conversation.append({
                                                 "role": "agent",
-                                                "content": next_q['text'],
+                                                "content": question_text,
                                                 "options": options
                                             })
                                             st.session_state.current_question = next_q['id']
@@ -1391,11 +1367,13 @@ I've learned from this conversation and will ask better questions next time!"""
             if recommended:
                 next_q = recommended[0]
                 st.session_state.questions_asked.append(next_q['id'])
-                options = generate_options_from_kg(next_q['id'], st.session_state.context, st.session_state.data_analysis)
+                options = generate_options_from_kg(next_q['id'], st.session_state.context, st.session_state.data_analysis, next_q)
                 
+                # Handle both 'text' and 'question' keys
+                question_text = next_q.get('text') or next_q.get('question', 'N/A')
                 st.session_state.conversation.append({
                     "role": "agent",
-                    "content": next_q['text'],
+                    "content": question_text,
                     "options": options
                 })
                 st.session_state.current_question = next_q['id']
@@ -1465,7 +1443,7 @@ Would you like to:
             if recommended:
                 first_q = recommended[0]
                 st.session_state.questions_asked.append(first_q['id'])
-                options = generate_options_from_kg(first_q['id'], st.session_state.context, st.session_state.data_analysis)
+                options = generate_options_from_kg(first_q['id'], st.session_state.context, st.session_state.data_analysis, first_q)
                 
                 # Build response with category information
                 category_names = [st.session_state.kg.decision_categories[cat]['name'] for cat in categories if cat in st.session_state.kg.decision_categories]
@@ -1475,7 +1453,9 @@ Would you like to:
                     response += f"\n\nThis relates to: **{', '.join(category_names)}**. "
                 if similar:
                     response += f"\n\nI found **{len(similar)} similar conversation(s)** in my knowledge base. "
-                response += f"\n\nLet me ask you category-specific clarification questions to give you the best answer.\n\n{first_q['text']}"
+                # Handle both 'text' and 'question' keys (entity-based questions use 'question')
+                question_text = first_q.get('text') or first_q.get('question', 'N/A')
+                response += f"\n\nLet me ask you category-specific clarification questions to give you the best answer.\n\n{question_text}"
                 
                 st.session_state.conversation.append({
                     "role": "agent",

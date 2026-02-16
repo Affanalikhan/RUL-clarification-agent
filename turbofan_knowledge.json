@@ -1,33 +1,6 @@
 {
   "conversations": [
     {
-      "id": "train_21",
-      "initial_query": "What's the estimated Remaining Useful Life (RUL) of my engine with the latest maintenance cycle?",
-      "concepts": [
-        "turbofan",
-        "RUL",
-        "predictive maintenance",
-        "engine lifecycle"
-      ],
-      "questions_asked": [
-        "q_dataset",
-        "q_engine_id",
-        "q_current_cycle",
-        "q_model_type",
-        "q_prediction_metric"
-      ],
-      "context": {
-        "dataset": "FD001",
-        "engine_id": 42,
-        "current_cycle": 150,
-        "model_type": "Random Forest",
-        "prediction_metric": "RMSE",
-        "confidence_level": "95%"
-      },
-      "successful": true,
-      "timestamp": "2026-02-10T20:22:07.902440"
-    },
-    {
       "initial_query": "Test query for RUL prediction",
       "concepts": [
         "rul",
@@ -2444,6 +2417,31 @@
       "successful": true,
       "id": "9846a16c",
       "timestamp": "2026-02-11T19:31:57.928071"
+    },
+    {
+      "initial_query": "\"When should I schedule maintenance for engine 15 to maximize operational life?\"",
+      "concepts": [
+        "maintenance",
+        "sensors",
+        "cost"
+      ],
+      "questions_asked": [
+        "q_optimization_goal",
+        "q_maintenance_constraints",
+        "q_engine_id",
+        "q_fleet_analysis_type",
+        "q_prioritization_criteria"
+      ],
+      "context": {
+        "optimization_goal": "Maximize fleet availability \u2014 Keep engines operational",
+        "maintenance_constraints": "Parts availability \u2014 Limited spare parts",
+        "engine_id": 61,
+        "fleet_analysis_type": "Maintenance schedule \u2014 Optimal timing for fleet of 100",
+        "prioritization_criteria": "Highest cost impact first \u2014 Economic priority"
+      },
+      "successful": true,
+      "id": "ec6a1b7e",
+      "timestamp": "2026-02-16T16:04:33.414384"
     }
   ],
   "concepts": {
@@ -2606,7 +2604,7 @@
     },
     {
       "id": "q_engine_scope",
-      "text": "Are you analyzing a single engine or multiple engines?",
+      "text": "Analyzing single engine or multiple from the 100-engine fleet?",
       "concepts": [
         "rul",
         "fleet"
@@ -2643,7 +2641,7 @@
     },
     {
       "id": "q_fleet_scope",
-      "text": "Which engines should be included in the risk analysis?",
+      "text": "Which engines from the fleet of 100 should be analyzed?",
       "concepts": [
         "fleet",
         "risk"
@@ -2697,8 +2695,8 @@
       ],
       "category": "maintenance_decision",
       "priority": "critical",
-      "asked_count": 0,
-      "success_rate": 0.0
+      "asked_count": 1,
+      "success_rate": 1.0
     },
     {
       "id": "q_maintenance_constraints",
@@ -2708,20 +2706,20 @@
       ],
       "category": "maintenance_decision",
       "priority": "high",
-      "asked_count": 0,
-      "success_rate": 0.0
+      "asked_count": 1,
+      "success_rate": 1.0
     },
     {
       "id": "q_engine_id",
-      "text": "Which specific engine are you planning maintenance for?",
+      "text": "Which specific engine (1-100) are you analyzing?",
       "concepts": [
         "maintenance",
         "rul"
       ],
       "category": "maintenance_decision",
       "priority": "critical",
-      "asked_count": 0,
-      "success_rate": 0.0
+      "asked_count": 1,
+      "success_rate": 1.0
     },
     {
       "id": "q_probability_threshold",
@@ -2749,7 +2747,7 @@
     },
     {
       "id": "q_sensor_importance_method",
-      "text": "How should sensor importance be calculated?",
+      "text": "How should the 21 sensor readings be analyzed for importance?",
       "concepts": [
         "sensors"
       ],
@@ -2795,38 +2793,26 @@
     },
     {
       "id": "q_dataset",
-      "text": "Which CMAPSS dataset are you working with?",
+      "text": "Confirm: Using NASA C-MAPSS FD001 dataset (100 engines, 21 sensors)?",
       "concepts": [
         "rul",
         "prediction"
       ],
       "category": "general",
       "priority": "high",
-      "asked_count": 1,
-      "success_rate": 1.0
-    },
-    {
-      "id": "q_model_type",
-      "text": "Which ML model would you like to use?",
-      "concepts": [
-        "rul",
-        "prediction"
-      ],
-      "category": "general",
-      "priority": "medium",
-      "asked_count": 1,
-      "success_rate": 1.0
+      "asked_count": 0,
+      "success_rate": 0.0
     },
     {
       "id": "q_current_cycle",
-      "text": "What is the current operational cycle?",
+      "text": "What is the current operational cycle (1-362)?",
       "concepts": [
         "rul"
       ],
       "category": "general",
       "priority": "high",
-      "asked_count": 1,
-      "success_rate": 1.0
+      "asked_count": 0,
+      "success_rate": 0.0
     }
   ],
   "patterns": {
@@ -6758,6 +6744,17 @@
           "q_penalty_type"
         ],
         "successful": true
+      },
+      {
+        "query": "\"When should I schedule maintenance for engine 15 to maximize operational life?\"",
+        "questions_needed": [
+          "q_optimization_goal",
+          "q_maintenance_constraints",
+          "q_engine_id",
+          "q_fleet_analysis_type",
+          "q_prioritization_criteria"
+        ],
+        "successful": true
       }
     ],
     "maintenance": [
@@ -6924,6 +6921,17 @@
           "q_similar_issues"
         ],
         "successful": true
+      },
+      {
+        "query": "\"When should I schedule maintenance for engine 15 to maximize operational life?\"",
+        "questions_needed": [
+          "q_optimization_goal",
+          "q_maintenance_constraints",
+          "q_engine_id",
+          "q_fleet_analysis_type",
+          "q_prioritization_criteria"
+        ],
+        "successful": true
       }
     ],
     "probability": [
@@ -7080,6 +7088,17 @@
           "q_trend_method",
           "q_sensor_pattern",
           "q_sustained_trend"
+        ],
+        "successful": true
+      },
+      {
+        "query": "\"When should I schedule maintenance for engine 15 to maximize operational life?\"",
+        "questions_needed": [
+          "q_optimization_goal",
+          "q_maintenance_constraints",
+          "q_engine_id",
+          "q_fleet_analysis_type",
+          "q_prioritization_criteria"
         ],
         "successful": true
       }
@@ -8079,5 +8098,5 @@
       }
     ]
   },
-  "last_updated": "2026-02-11T19:31:57.928071"
+  "last_updated": "2026-02-16T16:04:33.414384"
 }
